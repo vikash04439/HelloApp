@@ -1,6 +1,16 @@
 # Docker Setup Guide for HelloApp
 
-This guide explains how to create and run a Docker image for the HelloApp Spring Boot application.
+This guide explains how to build and run the HelloApp microservices with Docker.
+
+HelloApp is split into **two independently deployable Spring Boot services**:
+
+| Service | Module | Port | Role |
+|---------|--------|------|------|
+| `helloapp-gui` | `helloapp-gui/` | `8080` | Thymeleaf UI + BFF proxy (user entry point) |
+| `helloapp-api` | `helloapp-api/` | `8081` | Employee REST API (owns the datasource) |
+
+The browser talks only to the GUI (`8080`). The GUI forwards Employee API calls
+(`/allemployee`, `/addemployee`, `/employee/**`) to the API service over HTTP.
 
 ## Prerequisites
 
@@ -9,78 +19,82 @@ This guide explains how to create and run a Docker image for the HelloApp Spring
 
 ## Method 1: Using Docker Build Command
 
-### Step 1: Build the Docker Image
+Each module has its own Dockerfile. **The build context must be the repository root**
+(the build needs the parent `pom.xml` and both module `pom.xml` files).
 
-Navigate to the project root directory and run:
-
-```bash
-docker build -t helloapp:latest .
-```
-
-**Explanation:**
-- `docker build` - Command to create a Docker image
-- `-t helloapp:latest` - Tag the image with name `helloapp` and version `latest`
-- `.` - Build context (current directory)
-
-### Step 2: Run the Container
+### Step 1: Build the Images
 
 ```bash
-docker run -p 8080:8080 --name helloapp-container helloapp:latest
+docker build -f helloapp-api/Dockerfile -t helloapp-api:latest .
+docker build -f helloapp-gui/Dockerfile -t helloapp-gui:latest .
 ```
 
-**Explanation:**
-- `docker run` - Create and start a container from the image
-- `-p 8080:8080` - Map port 8080 from container to host machine
-- `--name helloapp-container` - Name the container
-- `helloapp:latest` - Use the image we built
+### Step 2: Run the Containers
+
+```bash
+# Start the API first
+docker run -d -p 8081:8081 --name helloapp-api helloapp-api:latest
+
+# Start the GUI, pointing it at the API
+docker run -d -p 8080:8080 --name helloapp-gui \
+  -e API_BASE_URL=http://host.docker.internal:8081 \
+  helloapp-gui:latest
+```
+
+> On Linux, replace `host.docker.internal` with the API container IP or run both on a
+> shared Docker network. Docker Compose (Method 2) wires this automatically.
 
 ### Step 3: Access the Application
 
-The application will be accessible at:
-- Main URL: `http://localhost:8080`
-- H2 Console: `http://localhost:8080/h2-console`
+- GUI (dashboard + employee UI): `http://localhost:8080`
+- API (direct, Basic auth `partner` / `partner123`): `http://localhost:8081/allemployee`
+- H2 Console (API): `http://localhost:8081/h2-console`
 
-### Step 4: Stop the Container
-
-```bash
-docker stop helloapp-container
-```
-
-### Step 5: Remove the Container (optional)
+### Step 4: Stop & Remove the Containers
 
 ```bash
-docker rm helloapp-container
+docker stop helloapp-gui helloapp-api
+docker rm helloapp-gui helloapp-api
 ```
 
 ---
 
 ## Method 2: Using Docker Compose (Recommended)
 
-### Step 1: Start the Application
+### Step 1: Start Both Services
 
 Navigate to the project root directory and run:
 
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
-**Explanation:**
-- `docker-compose up` - Start the services defined in docker-compose.yml
-- `--build` - Build the image before starting
+This builds and starts `helloapp-api` (8081) and `helloapp-gui` (8080). The GUI waits
+for the API to become healthy, and `API_BASE_URL` is set to `http://helloapp-api:8081`
+over the compose network. Open `http://localhost:8080`.
+
+To run the MySQL-backed API (SIT profile) instead:
+
+```bash
+docker compose --profile sit up --build
+```
+
+This starts MySQL, `helloapp-api-sit` (9090) and `helloapp-gui-sit` (8085).
 
 ### Step 2: View Logs
 
 ```bash
-docker-compose logs -f
+docker compose logs -f
+docker compose logs -f helloapp-gui   # single service
 ```
 
 ### Step 3: Stop the Application
 
 ```bash
-docker-compose down
+docker compose down
 ```
 
-This removes the container but keeps the image.
+This removes the containers but keeps the images.
 
 ---
 

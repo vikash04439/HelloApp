@@ -1,4 +1,4 @@
-package com.learn.rest.HelloApp.Controller;
+package com.learn.rest.hellogui.web;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;

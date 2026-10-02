@@ -1,33 +1,64 @@
 version: '3.8'
 
+# ============================================================
+# HelloApp — two independently deployable microservices:
+#   helloapp-api : Employee REST API (owns the datasource)   -> 8081
+#   helloapp-gui : Thymeleaf GUI + BFF proxy (user entry)    -> 8080
+#
+# Default usage (H2 file DB in the API container):
+#   docker compose up --build
+#   open http://localhost:8080  (user: partner / partner123)
+#
+# Optional MySQL-backed API (SIT profile):
+#   docker compose --profile sit up --build
+# ============================================================
+
 services:
 
-  # ============================================================
-  # DEFAULT profile - H2 in-memory database (port 8080)
-  # Usage: docker compose up hello-app
-  # ============================================================
-  hello-app:
+  # ---------------- API microservice (default / H2) ----------------
+  helloapp-api:
     build:
       context: .
-      dockerfile: Dockerfile
-    container_name: helloapp-container
+      dockerfile: helloapp-api/Dockerfile
+    container_name: helloapp-api
     ports:
-      - "8080:8080"
+      - "8081:8081"
     environment:
-      - SPRING_APPLICATION_NAME=HelloApp
-      - SERVER_SERVLET_CONTEXT_PATH=/
+      - SPRING_APPLICATION_NAME=HelloApp Employee API
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/"]
+      # /allemployee requires Basic auth; the header is partner:partner123 base64-encoded.
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider",
+             "--header=Authorization: Basic cGFydG5lcjpwYXJ0bmVyMTIz",
+             "http://localhost:8081/allemployee"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
 
-  # ============================================================
-  # SIT profile - MySQL database (port 9090)
-  # Usage: docker compose --profile sit up
-  # ============================================================
+  # ---------------- GUI microservice (BFF proxy) ----------------
+  helloapp-gui:
+    build:
+      context: .
+      dockerfile: helloapp-gui/Dockerfile
+    container_name: helloapp-gui
+    ports:
+      - "8080:8080"
+    environment:
+      # Reach the API over the compose network by service name.
+      - API_BASE_URL=http://helloapp-api:8081
+    depends_on:
+      helloapp-api:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/dashboard"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ---------------- MySQL (SIT profile only) ----------------
   mysql-db:
     image: mysql:8.0
     container_name: helloapp-mysql
@@ -50,18 +81,19 @@ services:
       retries: 5
       start_period: 30s
 
-  hello-app-sit:
+  # ---------------- API microservice (SIT profile / MySQL, port 9090) ----------------
+  helloapp-api-sit:
     build:
       context: .
-      dockerfile: Dockerfile
-    container_name: helloapp-sit-container
+      dockerfile: helloapp-api/Dockerfile
+    container_name: helloapp-api-sit
     profiles:
       - sit
     ports:
       - "9090:9090"
     environment:
       - SPRING_PROFILES_ACTIVE=sit
-      - SPRING_APPLICATION_NAME=HelloApp
+      - SPRING_APPLICATION_NAME=HelloApp Employee API
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-db:3306/helloapp_sit?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       - SPRING_DATASOURCE_USERNAME=helloapp
       - SPRING_DATASOURCE_PASSWORD=helloapp123
@@ -70,12 +102,30 @@ services:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9090/"]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider",
+             "--header=Authorization: Basic cGFydG5lcjpwYXJ0bmVyMTIz",
+             "http://localhost:9090/allemployee"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
 
+  # ---------------- GUI pointed at the SIT API (port 8085) ----------------
+  helloapp-gui-sit:
+    build:
+      context: .
+      dockerfile: helloapp-gui/Dockerfile
+    container_name: helloapp-gui-sit
+    profiles:
+      - sit
+    ports:
+      - "8085:8080"
+    environment:
+      - API_BASE_URL=http://helloapp-api-sit:9090
+    depends_on:
+      helloapp-api-sit:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   mysql-data:
-

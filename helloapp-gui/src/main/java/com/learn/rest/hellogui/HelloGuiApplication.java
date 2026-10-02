@@ -1,13 +1,13 @@
-package com.learn.rest.HelloApp;
+package com.learn.rest.hellogui;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class HelloAppApplication {
+public class HelloGuiApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(HelloAppApplication.class, args);
+		SpringApplication.run(HelloGuiApplication.class, args);
 	}
 
 }

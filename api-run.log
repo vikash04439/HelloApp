@@ -1,0 +1,206 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.3)
+
+2026-10-02 22:37:10.570 [main] INFO  c.l.r.HelloApp.HelloApiApplication - Starting HelloApiApplication v0.0.1-SNAPSHOT using Java 25.0.2 with PID 25920 (D:\Work\Code\Home\HelloApp\helloapp-api\target\helloapp-api.jar started by Vikash in D:\Work\Code\Home\HelloApp\helloapp-api)
+2026-10-02 22:37:10.597 [main] INFO  c.l.r.HelloApp.HelloApiApplication - The following 1 profile is active: "uat"
+2026-10-02 22:37:18.786 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-10-02 22:37:19.167 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 310 ms. Found 1 JPA repository interface.
+2026-10-02 22:37:23.013 [main] INFO  o.s.boot.tomcat.TomcatWebServer - Tomcat initialized with port 8081 (http)
+2026-10-02 22:37:23.096 [main] INFO  o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8081"]
+2026-10-02 22:37:23.108 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-10-02 22:37:23.112 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.18]
+2026-10-02 22:37:23.331 [main] INFO  o.s.b.w.c.s.WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 12223 ms
+2026-10-02 22:37:24.567 [main] INFO  org.hibernate.orm.jpa - HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-10-02 22:37:25.067 [main] INFO  org.hibernate.orm.core - HHH000001: Hibernate ORM core version 7.2.4.Final
+2026-10-02 22:37:28.661 [main] INFO  o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-10-02 22:37:28.826 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-10-02 22:37:30.032 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection conn0: url=jdbc:h2:file:./data/uat/employeedb user=SA
+2026-10-02 22:37:30.036 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-10-02 22:37:30.147 [main] WARN  org.hibernate.orm.deprecation - HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-10-02 22:37:30.278 [main] INFO  o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:file:./data/uat/employeedb]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.4.240
+	Default catalog/schema: EMPLOYEEDB/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-10-02 22:37:35.422 [main] INFO  org.hibernate.orm.core - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-10-02 22:37:35.686 [main] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-10-02 22:37:36.151 [main] INFO  o.s.d.j.r.q.QueryEnhancerFactories - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-10-02 22:37:37.910 [main] WARN  o.s.b.j.a.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-10-02 22:37:39.049 [main] INFO  o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name userDetailsService
+2026-10-02 22:37:41.178 [main] INFO  o.s.b.h.a.H2ConsoleAutoConfiguration - H2 console available at '/h2-console'. Database available at 'jdbc:h2:file:./data/uat/employeedb'
+2026-10-02 22:37:41.439 [main] INFO  o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8081"]
+2026-10-02 22:37:41.617 [main] INFO  o.s.boot.tomcat.TomcatWebServer - Tomcat started on port 8081 (http) with context path '/'
+2026-10-02 22:37:41.721 [main] INFO  c.l.r.HelloApp.HelloApiApplication - Started HelloApiApplication in 36.072 seconds (process running for 39.004)
+2026-10-02 22:37:59.785 [http-nio-8081-exec-1] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-10-02 22:37:59.794 [http-nio-8081-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-10-02 22:37:59.803 [http-nio-8081-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 7 ms
+2026-10-02 22:37:59.879 [http-nio-8081-exec-1] INFO  c.l.r.H.config.AuthLoggingFilter - >>> [GET] /allemployee - Basic Auth header IS present
+2026-10-02 22:37:59.884 [http-nio-8081-exec-1] INFO  c.l.r.H.config.AuthLoggingFilter - >>> Authenticated username: partner
+2026-10-02 22:38:00.658 [http-nio-8081-exec-1] DEBUG o.s.s.w.a.w.BasicAuthenticationFilter - Set SecurityContextHolder to UsernamePasswordAuthenticationToken [Principal=org.springframework.security.core.userdetails.User [Username=partner, Password=[PROTECTED], Enabled=true, AccountNonExpired=true, CredentialsNonExpired=true, AccountNonLocked=true, Granted Authorities=[ROLE_ADMIN, ROLE_USER]], Credentials=[PROTECTED], Authenticated=true, Details=WebAuthenticationDetails [RemoteIpAddress=127.0.0.1, SessionId=null], Granted Authorities=[ROLE_ADMIN, ROLE_USER, FactorGrantedAuthority [authority=FACTOR_PASSWORD, issuedAt=2026-10-02T17:08:00.654917800Z]]]
+2026-10-02 22:38:00.697 [http-nio-8081-exec-1] INFO  c.l.r.H.config.TransactionIdFilter - >>> Transaction [02102026-2238-U000001] started for [GET] /allemployee
+Hibernate: 
+    select
+        e1_0.id,
+        e1_0.created_on,
+        e1_0.department,
+        e1_0.email,
+        e1_0.is_active,
+        e1_0.modified_on,
+        e1_0.name,
+        e1_0.status 
+    from
+        employees e1_0 
+    where
+        e1_0.is_active=true
+2026-10-02 22:38:03.292 [http-nio-8081-exec-1] INFO  c.l.r.H.config.TransactionIdFilter - >>> Transaction [02102026-2238-U000001] completed for [GET] /allemployee - Status: 200
+2026-10-02 22:38:03.308 [http-nio-8081-exec-1] INFO  c.l.r.H.config.AuthLoggingFilter - >>> [GET] /allemployee - Response status: 200
+2026-10-02 22:38:07.633 [http-nio-8081-exec-2] INFO  c.l.r.H.config.AuthLoggingFilter - >>> [GET] /allemployee-notactive - Basic Auth header IS present
+2026-10-02 22:38:07.647 [http-nio-8081-exec-3] INFO  c.l.r.H.config.AuthLoggingFilter - >>> [GET] /allemployee - Basic Auth header IS present
+2026-10-02 22:38:07.649 [http-nio-8081-exec-2] INFO  c.l.r.H.config.AuthLoggingFilter - >>> Authenticated username: partner
+2026-10-02 22:38:07.654 [http-nio-8081-exec-3] INFO  c.l.r.H.config.AuthLoggingFilter - >>> Authenticated username: partner
+2026-10-02 22:38:08.020 [http-nio-8081-exec-2] DEBUG o.s.s.w.a.w.BasicAuthenticationFilter - Set SecurityContextHolder to UsernamePasswordAuthenticationToken [Principal=org.springframework.security.core.userdetails.User [Username=partner, Password=[PROTECTED], Enabled=true, AccountNonExpired=true, CredentialsNonExpired=true, AccountNonLocked=true, Granted Authorities=[ROLE_ADMIN, ROLE_USER]], Credentials=[PROTECTED], Authenticated=true, Details=WebAuthenticationDetails [RemoteIpAddress=127.0.0.1, SessionId=null], Granted Authorities=[ROLE_ADMIN, ROLE_USER, FactorGrantedAuthority [authority=FACTOR_PASSWORD, issuedAt=2026-10-02T17:08:08.020364200Z]]]
+2026-10-02 22:38:08.030 [http-nio-8081-exec-3] DEBUG o.s.s.w.a.w.BasicAuthenticationFilter - Set SecurityContextHolder to UsernamePasswordAuthenticationToken [Principal=org.springframework.security.core.userdetails.User [Username=partner, Password=[PROTECTED], Enabled=true, AccountNonExpired=true, CredentialsNonExpired=true, AccountNonLocked=true, Granted Authorities=[ROLE_ADMIN, ROLE_USER]], Credentials=[PROTECTED], Authenticated=true, Details=WebAuthenticationDetails [RemoteIpAddress=127.0.0.1, SessionId=null], Granted Authorities=[ROLE_ADMIN, ROLE_USER, FactorGrantedAuthority [authority=FACTOR_PASSWORD, issuedAt=2026-10-02T17:08:08.030788300Z]]]
+2026-10-02 22:38:08.041 [http-nio-8081-exec-3] INFO  c.l.r.H.config.TransactionIdFilter - >>> Transaction [02102026-2238-U000003] started for [GET] /allemployee
+2026-10-02 22:38:08.039 [http-nio-8081-exec-2] INFO  c.l.r.H.config.TransactionIdFilter - >>> Transaction [02102026-2238-U000002] started for [GET] /allemployee-notactive
+Hibernate: 
+    select
+        e1_0.id,
+        e1_0.created_on,
+        e1_0.department,
+        e1_0.email,
+        e1_0.is_active,
+        e1_0.modified_on,
+        e1_0.name,
+        e1_0.status 
+    from
+        employees e1_0 
+    where
+        e1_0.is_active=true
+Hibernate: 
+    select
+        e1_0.id,
+        e1_0.created_on,
+        e1_0.department,
+        e1_0.email,
+        e1_0.is_active,
+        e1_0.modified_on,
+        e1_0.name,
+        e1_0.status 
+    from
+        employees e1_0 
+    where
+        e1_0.is_active=false
+2026-10-02 22:38:08.108 [http-nio-8081-exec-3] INFO  c.l.r.H.config.TransactionIdFilter - >>> Transaction [02102026-2238-U000003] completed for [GET] /allemployee - Status: 200
+2026-10-02 22:38:08.118 [http-nio-8081-exec-3] INFO  c.l.r.H.config.AuthLoggingFilter - >>> [GET] /allemployee - Response status: 200
+2026-10-02 22:38:08.132 [http-nio-8081-exec-2] INFO  c.l.r.H.config.TransactionIdFilter - >>> Transaction [02102026-2238-U000002] completed for [GET] /allemployee-notactive - Status: 200
+2026-10-02 22:38:08.147 [http-nio-8081-exec-2] INFO  c.l.r.H.config.AuthLoggingFilter - >>> [GET] /allemployee-notactive - Response status: 200
+2026-10-02 22:38:29.490 [http-nio-8081-exec-4] INFO  c.l.r.H.config.AuthLoggingFilter - >>> [GET] /allemployee - Basic Auth header IS present
+2026-10-02 22:38:29.498 [http-nio-8081-exec-4] INFO  c.l.r.H.config.AuthLoggingFilter - >>> Authenticated username: partner
+2026-10-02 22:38:29.787 [http-nio-8081-exec-4] DEBUG o.s.s.w.a.w.BasicAuthenticationFilter - Set SecurityContextHolder to UsernamePasswordAuthenticationToken [Principal=org.springframework.security.core.userdetails.User [Username=partner, Password=[PROTECTED], Enabled=true, AccountNonExpired=true, CredentialsNonExpired=true, AccountNonLocked=true, Granted Authorities=[ROLE_ADMIN, ROLE_USER]], Credentials=[PROTECTED], Authenticated=true, Details=WebAuthenticationDetails [RemoteIpAddress=0:0:0:0:0:0:0:1, SessionId=null], Granted Authorities=[ROLE_ADMIN, ROLE_USER, FactorGrantedAuthority [authority=FACTOR_PASSWORD, issuedAt=2026-10-02T17:08:29.785723700Z]]]
+2026-10-02 22:38:29.788 [http-nio-8081-exec-4] INFO  c.l.r.H.config.TransactionIdFilter - >>> Transaction [02102026-2238-U000004] started for [GET] /allemployee
+Hibernate: 
+    select
+        e1_0.id,
+        e1_0.created_on,
+        e1_0.department,
+        e1_0.email,
+        e1_0.is_active,
+        e1_0.modified_on,
+        e1_0.name,
+        e1_0.status 
+    from
+        employees e1_0 
+    where
+        e1_0.is_active=true
+2026-10-02 22:38:29.809 [http-nio-8081-exec-4] INFO  c.l.r.H.config.TransactionIdFilter - >>> Transaction [02102026-2238-U000004] completed for [GET] /allemployee - Status: 200
+2026-10-02 22:38:29.812 [http-nio-8081-exec-4] INFO  c.l.r.H.config.AuthLoggingFilter - >>> [GET] /allemployee - Response status: 200
+2026-10-02 22:38:30.286 [http-nio-8081-exec-5] INFO  c.l.r.H.config.AuthLoggingFilter - >>> [GET] /allemployee - Basic Auth header IS present
+2026-10-02 22:38:30.294 [http-nio-8081-exec-5] INFO  c.l.r.H.config.AuthLoggingFilter - >>> Authenticated username: partner
+2026-10-02 22:38:30.581 [http-nio-8081-exec-5] DEBUG o.s.s.w.a.w.BasicAuthenticationFilter - Set SecurityContextHolder to UsernamePasswordAuthenticationToken [Principal=org.springframework.security.core.userdetails.User [Username=partner, Password=[PROTECTED], Enabled=true, AccountNonExpired=true, CredentialsNonExpired=true, AccountNonLocked=true, Granted Authorities=[ROLE_ADMIN, ROLE_USER]], Credentials=[PROTECTED], Authenticated=true, Details=WebAuthenticationDetails [RemoteIpAddress=127.0.0.1, SessionId=null], Granted Authorities=[ROLE_ADMIN, ROLE_USER, FactorGrantedAuthority [authority=FACTOR_PASSWORD, issuedAt=2026-10-02T17:08:30.581733700Z]]]
+2026-10-02 22:38:30.590 [http-nio-8081-exec-5] INFO  c.l.r.H.config.TransactionIdFilter - >>> Transaction [02102026-2238-U000005] started for [GET] /allemployee
+Hibernate: 
+    select
+        e1_0.id,
+        e1_0.created_on,
+        e1_0.department,
+        e1_0.email,
+        e1_0.is_active,
+        e1_0.modified_on,
+        e1_0.name,
+        e1_0.status 
+    from
+        employees e1_0 
+    where
+        e1_0.is_active=true
+2026-10-02 22:38:30.609 [http-nio-8081-exec-5] INFO  c.l.r.H.config.TransactionIdFilter - >>> Transaction [02102026-2238-U000005] completed for [GET] /allemployee - Status: 200
+2026-10-02 22:38:30.613 [http-nio-8081-exec-5] INFO  c.l.r.H.config.AuthLoggingFilter - >>> [GET] /allemployee - Response status: 200
+2026-10-02 22:38:45.114 [http-nio-8081-exec-8] INFO  c.l.r.H.config.AuthLoggingFilter - >>> [POST] /addemployee - Basic Auth header IS present
+2026-10-02 22:38:45.122 [http-nio-8081-exec-8] INFO  c.l.r.H.config.AuthLoggingFilter - >>> Authenticated username: partner
+2026-10-02 22:38:45.432 [http-nio-8081-exec-8] DEBUG o.s.s.w.a.w.BasicAuthenticationFilter - Set SecurityContextHolder to UsernamePasswordAuthenticationToken [Principal=org.springframework.security.core.userdetails.User [Username=partner, Password=[PROTECTED], Enabled=true, AccountNonExpired=true, CredentialsNonExpired=true, AccountNonLocked=true, Granted Authorities=[ROLE_ADMIN, ROLE_USER]], Credentials=[PROTECTED], Authenticated=true, Details=WebAuthenticationDetails [RemoteIpAddress=127.0.0.1, SessionId=null], Granted Authorities=[ROLE_ADMIN, ROLE_USER, FactorGrantedAuthority [authority=FACTOR_PASSWORD, issuedAt=2026-10-02T17:08:45.432051600Z]]]
+2026-10-02 22:38:45.441 [http-nio-8081-exec-8] INFO  c.l.r.H.config.TransactionIdFilter - >>> Transaction [02102026-2238-U000006] started for [POST] /addemployee
+2026-10-02 22:38:45.627 [http-nio-8081-exec-8] WARN  o.s.w.s.m.s.DefaultHandlerExceptionResolver - Resolved [org.springframework.http.converter.HttpMessageNotReadableException: JSON parse error: Unexpected end-of-input in VALUE_STRING]
+2026-10-02 22:38:45.636 [http-nio-8081-exec-8] INFO  c.l.r.H.config.TransactionIdFilter - >>> Transaction [02102026-2238-U000006] completed for [POST] /addemployee - Status: 400
+2026-10-02 22:38:45.637 [http-nio-8081-exec-8] INFO  c.l.r.H.config.AuthLoggingFilter - >>> [POST] /addemployee - Response status: 400
+2026-10-02 22:38:46.196 [http-nio-8081-exec-7] INFO  c.l.r.H.config.AuthLoggingFilter - >>> [GET] /employee/999999 - Basic Auth header IS present
+2026-10-02 22:38:46.205 [http-nio-8081-exec-7] INFO  c.l.r.H.config.AuthLoggingFilter - >>> Authenticated username: partner
+2026-10-02 22:38:46.524 [http-nio-8081-exec-7] DEBUG o.s.s.w.a.w.BasicAuthenticationFilter - Set SecurityContextHolder to UsernamePasswordAuthenticationToken [Principal=org.springframework.security.core.userdetails.User [Username=partner, Password=[PROTECTED], Enabled=true, AccountNonExpired=true, CredentialsNonExpired=true, AccountNonLocked=true, Granted Authorities=[ROLE_ADMIN, ROLE_USER]], Credentials=[PROTECTED], Authenticated=true, Details=WebAuthenticationDetails [RemoteIpAddress=127.0.0.1, SessionId=null], Granted Authorities=[ROLE_ADMIN, ROLE_USER, FactorGrantedAuthority [authority=FACTOR_PASSWORD, issuedAt=2026-10-02T17:08:46.524790200Z]]]
+2026-10-02 22:38:46.533 [http-nio-8081-exec-7] INFO  c.l.r.H.config.TransactionIdFilter - >>> Transaction [02102026-2238-U000007] started for [GET] /employee/999999
+Hibernate: 
+    select
+        e1_0.id,
+        e1_0.created_on,
+        e1_0.department,
+        e1_0.email,
+        e1_0.is_active,
+        e1_0.modified_on,
+        e1_0.name,
+        e1_0.status 
+    from
+        employees e1_0 
+    where
+        e1_0.id=?
+2026-10-02 22:38:46.674 [http-nio-8081-exec-7] WARN  c.l.r.H.C.EmployeeController - Employee not found with id: 999999
+2026-10-02 22:38:46.679 [http-nio-8081-exec-7] INFO  c.l.r.H.config.TransactionIdFilter - >>> Transaction [02102026-2238-U000007] completed for [GET] /employee/999999 - Status: 404
+2026-10-02 22:38:46.682 [http-nio-8081-exec-7] INFO  c.l.r.H.config.AuthLoggingFilter - >>> [GET] /employee/999999 - Response status: 404
+2026-10-02 22:39:07.127 [http-nio-8081-exec-10] INFO  c.l.r.H.config.AuthLoggingFilter - >>> [POST] /addemployee - Basic Auth header IS present
+2026-10-02 22:39:07.135 [http-nio-8081-exec-10] INFO  c.l.r.H.config.AuthLoggingFilter - >>> Authenticated username: partner
+2026-10-02 22:39:07.425 [http-nio-8081-exec-10] DEBUG o.s.s.w.a.w.BasicAuthenticationFilter - Set SecurityContextHolder to UsernamePasswordAuthenticationToken [Principal=org.springframework.security.core.userdetails.User [Username=partner, Password=[PROTECTED], Enabled=true, AccountNonExpired=true, CredentialsNonExpired=true, AccountNonLocked=true, Granted Authorities=[ROLE_ADMIN, ROLE_USER]], Credentials=[PROTECTED], Authenticated=true, Details=WebAuthenticationDetails [RemoteIpAddress=0:0:0:0:0:0:0:1, SessionId=null], Granted Authorities=[ROLE_ADMIN, ROLE_USER, FactorGrantedAuthority [authority=FACTOR_PASSWORD, issuedAt=2026-10-02T17:09:07.424214600Z]]]
+2026-10-02 22:39:07.433 [http-nio-8081-exec-10] INFO  c.l.r.H.config.TransactionIdFilter - >>> Transaction [02102026-2239-U000001] started for [POST] /addemployee
+Hibernate: 
+    insert 
+    into
+        employees
+        (created_on, department, email, is_active, modified_on, name, status, id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, default)
+2026-10-02 22:39:07.632 [http-nio-8081-exec-10] INFO  c.l.r.H.C.EmployeeController - Employee created successfully: Employee{id=105, name='Proxy Test', email='proxy@test.com', department='QA', isActive=true, status='Y', createdOn=2026-10-02T22:39:07.508857, modifiedOn=2026-10-02T22:39:07.508857}
+2026-10-02 22:39:07.647 [http-nio-8081-exec-10] INFO  c.l.r.H.config.TransactionIdFilter - >>> Transaction [02102026-2239-U000001] completed for [POST] /addemployee - Status: 201
+2026-10-02 22:39:07.652 [http-nio-8081-exec-10] INFO  c.l.r.H.config.AuthLoggingFilter - >>> [POST] /addemployee - Response status: 201
+2026-10-02 22:39:08.095 [http-nio-8081-exec-1] INFO  c.l.r.H.config.AuthLoggingFilter - >>> [POST] /addemployee - Basic Auth header IS present
+2026-10-02 22:39:08.097 [http-nio-8081-exec-1] INFO  c.l.r.H.config.AuthLoggingFilter - >>> Authenticated username: partner
+2026-10-02 22:39:08.426 [http-nio-8081-exec-1] DEBUG o.s.s.w.a.w.BasicAuthenticationFilter - Set SecurityContextHolder to UsernamePasswordAuthenticationToken [Principal=org.springframework.security.core.userdetails.User [Username=partner, Password=[PROTECTED], Enabled=true, AccountNonExpired=true, CredentialsNonExpired=true, AccountNonLocked=true, Granted Authorities=[ROLE_ADMIN, ROLE_USER]], Credentials=[PROTECTED], Authenticated=true, Details=WebAuthenticationDetails [RemoteIpAddress=127.0.0.1, SessionId=null], Granted Authorities=[ROLE_ADMIN, ROLE_USER, FactorGrantedAuthority [authority=FACTOR_PASSWORD, issuedAt=2026-10-02T17:09:08.425839700Z]]]
+2026-10-02 22:39:08.436 [http-nio-8081-exec-1] INFO  c.l.r.H.config.TransactionIdFilter - >>> Transaction [02102026-2239-U000002] started for [POST] /addemployee
+Hibernate: 
+    insert 
+    into
+        employees
+        (created_on, department, email, is_active, modified_on, name, status, id) 
+    values
+        (?, ?, ?, ?, ?, ?, ?, default)
+2026-10-02 22:39:08.447 [http-nio-8081-exec-1] INFO  c.l.r.H.C.EmployeeController - Employee created successfully: Employee{id=106, name='Proxy Test', email='proxy@test.com', department='QA', isActive=true, status='Y', createdOn=2026-10-02T22:39:08.442193, modifiedOn=2026-10-02T22:39:08.442193}
+2026-10-02 22:39:08.453 [http-nio-8081-exec-1] INFO  c.l.r.H.config.TransactionIdFilter - >>> Transaction [02102026-2239-U000002] completed for [POST] /addemployee - Status: 201
+2026-10-02 22:39:08.458 [http-nio-8081-exec-1] INFO  c.l.r.H.config.AuthLoggingFilter - >>> [POST] /addemployee - Response status: 201

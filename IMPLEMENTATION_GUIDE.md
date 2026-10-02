@@ -1,3 +1,52 @@
+# HelloApp Implementation Guide
+
+## Microservice Architecture (Module Split)
+
+HelloApp is a Maven multi-module project producing **two independently deployable Spring Boot services**:
+
+```
+HelloApp/                 (parent pom, packaging=pom)
+├── helloapp-api/         Employee REST API — owns the datasource      → port 8081
+│   └── com.learn.rest.HelloApp (controllers, service, repository,
+│       entity, dto, security + transaction filters)
+└── helloapp-gui/         Thymeleaf GUI + BFF proxy (user entry point)  → port 8080
+    └── com.learn.rest.hellogui (WelcomeController, ApiProxyController,
+        RestClientConfig, SecurityConfig)
+```
+
+**Request flow**
+
+```
+Browser → helloapp-gui (8080)
+            ├── serves /dashboard, /employees (Thymeleaf)
+            └── ApiProxyController forwards /allemployee, /addemployee,
+                /employee/** → helloapp-api (8081) → database
+```
+
+The browser only talks to the GUI. The GUI authenticates the user (Basic Auth) and
+forwards the incoming `Authorization` header to the API, so the frontend JavaScript keeps
+using same-origin relative URLs unchanged. The GUI's security user must match the API's.
+
+### Running locally
+
+```bash
+# Build everything (both modules)
+./mvnw clean install
+
+# Terminal 1 — API (port 8081)
+./mvnw -pl helloapp-api spring-boot:run
+
+# Terminal 2 — GUI (port 8080)
+./mvnw -pl helloapp-gui spring-boot:run
+```
+
+Then open `http://localhost:8080` (user `partner` / password `partner123`).
+To point the GUI at a different API, set `API_BASE_URL` (e.g. `API_BASE_URL=http://localhost:9090`).
+
+For containerized runs see `DOCKER_GUIDE.md`.
+
+---
+
 ## Spring Security - Both Options Implemented
 
 ### ✅ Implementation Complete
