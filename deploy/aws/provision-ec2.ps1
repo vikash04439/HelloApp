@@ -14,6 +14,7 @@
 .NOTES
     Requires: AWS CLI v2 configured with credentials (run `aws configure` first).
     Free Tier: t2.micro is free for 750 hrs/month for the first 12 months.
+    Author: vikash.k.prasad
 #>
 
 [CmdletBinding()]
@@ -28,6 +29,12 @@ param(
 # Native (aws.exe) commands may write to stderr on expected "not found" probes; we
 # handle failures explicitly via $LASTEXITCODE instead of letting them terminate.
 $ErrorActionPreference = "Continue"
+
+# Harden against an invalid ~/.aws/config default (e.g. output/region set to a bad value):
+# force a valid output format for every aws call in this session, and provide a region
+# fallback so calls that rely on the default don't fail.
+$env:AWS_DEFAULT_OUTPUT = "json"
+if (-not $env:AWS_DEFAULT_REGION) { $env:AWS_DEFAULT_REGION = $Region }
 
 function Invoke-Aws {
     <# Runs the AWS CLI, merging stderr into the returned text. Sets $script:AwsExit. #>

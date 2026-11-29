@@ -5,6 +5,9 @@
 .DESCRIPTION
     Terminates the EC2 instance, deletes the security group and key pair,
     and removes the local state/key files.
+
+.NOTES
+    Author: vikash.k.prasad
 #>
 
 [CmdletBinding()]
@@ -13,6 +16,9 @@ param(
 )
 
 $ErrorActionPreference = "Continue"
+
+# Force a valid output format so an invalid ~/.aws/config default can't break teardown.
+$env:AWS_DEFAULT_OUTPUT = "json"
 
 function Invoke-Aws {
     param([Parameter(ValueFromRemainingArguments = $true)][string[]]$CliArgs)

@@ -36,3 +36,11 @@ build/
 logs/
 data/
 
+# Author: vikash.k.prasad
+### AWS deployment secrets / state (never commit) ###
+deploy/aws/*.pem
+deploy/aws/instance-state.json
+deploy/aws/rds-state.json
+deploy/aws/rds-public-state.json
+deploy/aws/.env
+.env

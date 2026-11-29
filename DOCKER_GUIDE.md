@@ -1,3 +1,5 @@
+<!-- Author: vikash.k.prasad -->
+
 # Docker Setup Guide for HelloApp
 
 This guide explains how to build and run the HelloApp microservices with Docker.
@@ -231,7 +233,7 @@ curl -X POST http://localhost:8080/addemployee \
 
 For production deployments, consider:
 
-1. Use a database volume to persist data (H2 in-memory)
+1. Use a managed database (production uses **Amazon RDS for MySQL** — see `deploy/aws/README.md`)
 2. Set up environment-specific properties
 3. Use secrets management for sensitive data
 4. Implement logging aggregation

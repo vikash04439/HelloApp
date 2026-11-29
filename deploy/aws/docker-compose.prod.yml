@@ -1,0 +1,69 @@
+# ============================================================
+# Production compose for the single EC2 instance.
+# Uses images that were built locally and shipped via deploy-app.ps1
+# (NOT build contexts - the instance never runs Maven).
+#
+#   helloapp-api : internal only (no host port)   container 8081
+#   helloapp-gui : public                         host 80 -> container 8080
+#
+# Only the GUI is reachable from the internet; the API is private on the
+# internal compose network and is addressed as http://helloapp-api:8081.
+#
+# The API persists data in Amazon RDS for MySQL. The RDS connection values are
+# supplied via a .env file shipped next to this compose file by deploy-app.ps1:
+#   SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME, SPRING_DATASOURCE_PASSWORD
+# The .env file is git-ignored and never committed.
+# Author: vikash.k.prasad
+# ============================================================
+
+services:
+
+  helloapp-api:
+    image: helloapp-api:latest
+    container_name: helloapp-api
+    # No "ports:" on purpose - the API is not exposed to the host/internet.
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - SPRING_APPLICATION_NAME=HelloApp Employee API
+      - JAVA_TOOL_OPTIONS=-Xmx384m
+      # RDS for MySQL connection (values come from the shipped .env file).
+      - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}
+      - SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}
+    volumes:
+      - api-logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      # /allemployee requires Basic auth; header is partner:partner123 base64-encoded.
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider",
+             "--header=Authorization: Basic cGFydG5lcjpwYXJ0bmVyMTIz",
+             "http://localhost:8081/allemployee"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  helloapp-gui:
+    image: helloapp-gui:latest
+    container_name: helloapp-gui
+    ports:
+      - "80:8080"
+    environment:
+      - API_BASE_URL=http://helloapp-api:8081
+      - JAVA_TOOL_OPTIONS=-Xmx256m
+    volumes:
+      - gui-logs:/app/logs
+    depends_on:
+      helloapp-api:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/dashboard"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  api-logs:
+  gui-logs:
