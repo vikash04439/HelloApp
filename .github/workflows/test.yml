@@ -3,6 +3,7 @@ name: Tests
 
 on:
   push:
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -21,8 +22,7 @@ jobs:
 
       - name: Run tests
         run: |
-          chmod +x mvnw
-          ./mvnw -B test
+          bash ./mvnw -B test
 
       - name: Upload test reports
         if: always()
