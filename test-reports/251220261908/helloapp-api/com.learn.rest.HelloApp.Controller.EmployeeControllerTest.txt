@@ -1,0 +1,14 @@
+-------------------------------------------------------------------------------
+Test set: com.learn.rest.HelloApp.Controller.EmployeeControllerTest
+-------------------------------------------------------------------------------
+Tests run: 14, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 1.034 s <<< FAILURE! -- in com.learn.rest.HelloApp.Controller.EmployeeControllerTest
+com.learn.rest.HelloApp.Controller.EmployeeControllerTest.getAllNotActive_empty -- Time elapsed: 0.917 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <200 OK> but was: <404 NOT_FOUND>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at com.learn.rest.HelloApp.Controller.EmployeeControllerTest.getAllNotActive_empty(EmployeeControllerTest.java:112)
+
