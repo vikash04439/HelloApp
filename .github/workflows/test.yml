@@ -25,5 +25,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-reports
-          path: '**/target/surefire-reports'
+          name: test-reports-${{ github.run_number }}-${{ github.sha }}
+          path: '**/target/test-reports'
