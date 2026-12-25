@@ -44,3 +44,5 @@ deploy/aws/rds-state.json
 deploy/aws/rds-public-state.json
 deploy/aws/.env
 .env
+
+*.dumpstream

@@ -39,7 +39,7 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
 				<configuration>
-					<reportsDirectory>${project.build.directory}/test-reports/${maven.build.timestamp}</reportsDirectory>
+					<reportsDirectory>${session.executionRootDirectory}/test-reports/${maven.build.timestamp}/${project.artifactId}</reportsDirectory>
 				</configuration>
 			</plugin>
 		</plugins>
