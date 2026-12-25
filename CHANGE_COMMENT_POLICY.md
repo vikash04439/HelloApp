@@ -7,7 +7,7 @@ All source code and comment-capable configuration files changed in the project m
 ## Mandatory Author Rule
 
 - For every code change, add or update a relevant comment with author name.
-- The author name must always be exactly: `vikash.k.prasad`
+- The author name must always be exactly `vikash.k.prasad` if the code is written by individual me and 'viku.agent' is the code is written by AI. 
 - Do not use any other author value in new comments.
 - Use the comment syntax native to the file; do not make a file invalid to add attribution.
 

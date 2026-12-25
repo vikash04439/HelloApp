@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Unit tests for the Employee entity.
  *
- * @author vikash.k.prasad
+ * @author viku.agent
  */
 class EmployeeTest {
 
