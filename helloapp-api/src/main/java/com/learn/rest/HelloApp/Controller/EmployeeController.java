@@ -33,7 +33,7 @@ public class EmployeeController {
         if (employees.isEmpty()) {
             return new ResponseEntity<>(
                     new ApiResponse<>("No active (is_active=true) employees found", employees),
-                    HttpStatus.OK);
+                    HttpStatus.NOT_FOUND); // Author: vikash.k.prasad
         }
         return new ResponseEntity<>(
                 new ApiResponse<>("Active (is_active=true) employees fetched successfully", employees),
@@ -50,7 +50,7 @@ public class EmployeeController {
         if (employees.isEmpty()) {
             return new ResponseEntity<>(
                     new ApiResponse<>("No inactive (is_active=false) employees found", employees),
-                    HttpStatus.NOT_FOUND); // Author: vikash.k.prasad
+                    HttpStatus.OK);
         }
         return new ResponseEntity<>(
                 new ApiResponse<>("Inactive (is_active=false) employees fetched successfully", employees),
