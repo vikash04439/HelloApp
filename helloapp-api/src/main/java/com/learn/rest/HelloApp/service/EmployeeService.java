@@ -43,6 +43,10 @@ public class EmployeeService {
      * @return The created employee
      */
     public Employee createEmployee(Employee employee) {
+        // Reject duplicate emails - Author: viku.agent
+        if (employee.getEmail() != null && employeeRepository.existsByEmailIgnoreCase(employee.getEmail().trim())) {
+            throw new DuplicateEmailException("Email id already belong to a user try with new email id");
+        }
         // Default status to 'Y' if not provided or empty
         if (employee.getStatus() == null || employee.getStatus().isBlank()) {
             employee.setStatus("Y");

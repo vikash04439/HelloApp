@@ -9,12 +9,14 @@ public class ApiResponse<T> {
     private String message;
     private T data;
     private LocalDateTime timestamp;
+    private String statusCode;
 
-    public ApiResponse(String message, T data) {
+    public ApiResponse(String message, T data, String statusCode) {
         this.transactionId = TransactionContext.get();
         this.message = message;
         this.timestamp = LocalDateTime.now();
         this.data = data;
+        this.statusCode = statusCode;
     }
 
     public String getTransactionId() { return transactionId; }
@@ -25,5 +27,13 @@ public class ApiResponse<T> {
     public void setData(T data) { this.data = data; }
     public LocalDateTime getTimestamp() { return timestamp; }
     public void setTimestamp(LocalDateTime timestamp) { this.timestamp = timestamp; }
+
+    public String getStatusCode() {
+        return statusCode;
+    }
+
+    public void setStatusCode(String statusCode) {
+        this.statusCode = statusCode;
+    }
 }
 

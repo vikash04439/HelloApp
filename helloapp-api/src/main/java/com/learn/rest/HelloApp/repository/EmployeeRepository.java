@@ -16,5 +16,12 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     List<Employee> findByIsActiveTrue();
 
     List<Employee> findByIsActiveFalse();
+
+    /**
+     * Check whether an employee with the given email already exists (case-insensitive)
+     *
+     * @author viku.agent
+     */
+    boolean existsByEmailIgnoreCase(String email);
 }
 

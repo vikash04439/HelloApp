@@ -58,7 +58,7 @@ class TransactionSupportTest {
         TransactionContext.set("TX-1");
         LocalDateTime before = LocalDateTime.now();
 
-        ApiResponse<String> r = new ApiResponse<>("msg", "payload");
+        ApiResponse<String> r = new ApiResponse<>("msg", "payload", "200");
 
         assertEquals("TX-1", r.getTransactionId());
         assertEquals("msg", r.getMessage());
@@ -69,7 +69,7 @@ class TransactionSupportTest {
     @Test
     @DisplayName("ApiResponse has null transaction id and allows null data when no context")
     void apiResponse_noContextNullData() {
-        ApiResponse<Void> r = new ApiResponse<>("msg", null);
+        ApiResponse<Void> r = new ApiResponse<>("msg", null, "200");
 
         assertNull(r.getTransactionId());
         assertNull(r.getData());
@@ -78,7 +78,7 @@ class TransactionSupportTest {
     @Test
     @DisplayName("ApiResponse setters update values")
     void apiResponse_setters() {
-        ApiResponse<Integer> r = new ApiResponse<>("a", 1);
+        ApiResponse<Integer> r = new ApiResponse<>("a", 1, "200");
         LocalDateTime ts = LocalDateTime.of(2020, 1, 1, 0, 0);
         r.setTransactionId("T");
         r.setMessage("b");
