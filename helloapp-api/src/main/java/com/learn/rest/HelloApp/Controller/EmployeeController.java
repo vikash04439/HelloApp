@@ -33,7 +33,7 @@ public class EmployeeController {
         if (employees.isEmpty()) {
             return new ResponseEntity<>(
                     new ApiResponse<>("No active (is_active=true) employees found", employees),
-                    HttpStatus.NOT_FOUND); // Author: vikash.k.prasad
+                    HttpStatus.OK); // Author: viku.agent - restored 200 for empty list
         }
         return new ResponseEntity<>(
                 new ApiResponse<>("Active (is_active=true) employees fetched successfully", employees),
