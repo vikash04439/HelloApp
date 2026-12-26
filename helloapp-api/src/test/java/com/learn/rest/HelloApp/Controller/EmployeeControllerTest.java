@@ -63,6 +63,7 @@ class EmployeeControllerTest {
         ResponseEntity<ApiResponse<List<Employee>>> res = controller.getAllActiveEmployees();
 
         assertEquals(HttpStatus.OK, res.getStatusCode());
+        assertEquals("200", res.getBody().getStatusCode());
         assertEquals("Active (is_active=true) employees fetched successfully", res.getBody().getMessage());
         assertEquals(2, res.getBody().getData().size());
         assertEquals("TX-TEST", res.getBody().getTransactionId());
@@ -76,6 +77,7 @@ class EmployeeControllerTest {
         ResponseEntity<ApiResponse<List<Employee>>> res = controller.getAllActiveEmployees();
 
         assertEquals(HttpStatus.OK, res.getStatusCode());
+        assertEquals("200", res.getBody().getStatusCode());
         assertEquals("No active (is_active=true) employees found", res.getBody().getMessage());
         assertTrue(res.getBody().getData().isEmpty());
     }
@@ -98,6 +100,7 @@ class EmployeeControllerTest {
         ResponseEntity<ApiResponse<List<Employee>>> res = controller.getAllNotActiveEmployees();
 
         assertEquals(HttpStatus.OK, res.getStatusCode());
+        assertEquals("200", res.getBody().getStatusCode());
         assertEquals("Inactive (is_active=false) employees fetched successfully", res.getBody().getMessage());
         assertEquals(1, res.getBody().getData().size());
     }
@@ -110,6 +113,7 @@ class EmployeeControllerTest {
         ResponseEntity<ApiResponse<List<Employee>>> res = controller.getAllNotActiveEmployees();
 
         assertEquals(HttpStatus.OK, res.getStatusCode());
+        assertEquals("200", res.getBody().getStatusCode());
         assertEquals("No inactive (is_active=false) employees found", res.getBody().getMessage());
     }
 
@@ -125,6 +129,7 @@ class EmployeeControllerTest {
         ResponseEntity<ApiResponse<Employee>> res = controller.addEmployees(input);
 
         assertEquals(HttpStatus.CREATED, res.getStatusCode());
+        assertEquals("201", res.getBody().getStatusCode());
         assertEquals("Employee has been successfully created", res.getBody().getMessage());
         assertSame(created, res.getBody().getData());
     }
@@ -139,6 +144,7 @@ class EmployeeControllerTest {
                 controller.addEmployees(new Employee(null, null, null, null, null));
 
         assertEquals(HttpStatus.BAD_REQUEST, res.getStatusCode());
+        assertEquals("400", res.getBody().getStatusCode());
         assertEquals("Employee could not be created: NOT NULL constraint", res.getBody().getMessage());
         assertNull(res.getBody().getData());
     }
@@ -151,6 +157,7 @@ class EmployeeControllerTest {
         ResponseEntity<ApiResponse<Employee>> res = controller.addEmployees(new Employee());
 
         assertEquals(HttpStatus.BAD_REQUEST, res.getStatusCode());
+        assertEquals("400", res.getBody().getStatusCode());
         assertEquals("Employee could not be created: null", res.getBody().getMessage());
     }
 
@@ -165,6 +172,7 @@ class EmployeeControllerTest {
         ResponseEntity<ApiResponse<Employee>> res = controller.getEmployeeById(1L);
 
         assertEquals(HttpStatus.OK, res.getStatusCode());
+        assertEquals("200", res.getBody().getStatusCode());
         assertEquals("Employee found successfully", res.getBody().getMessage());
         assertSame(e, res.getBody().getData());
     }
@@ -177,6 +185,7 @@ class EmployeeControllerTest {
         ResponseEntity<ApiResponse<Employee>> res = controller.getEmployeeById(404L);
 
         assertEquals(HttpStatus.NOT_FOUND, res.getStatusCode());
+        assertEquals("404", res.getBody().getStatusCode());
         assertEquals("Employee not found with id: 404", res.getBody().getMessage());
         assertNull(res.getBody().getData());
     }
@@ -195,6 +204,7 @@ class EmployeeControllerTest {
         ResponseEntity<ApiResponse<Employee>> res = controller.updateEmployee(1L, payload);
 
         assertEquals(HttpStatus.OK, res.getStatusCode());
+        assertEquals("200", res.getBody().getStatusCode());
         assertEquals("Employee updated successfully", res.getBody().getMessage());
         assertEquals("New", res.getBody().getData().getName());
     }
@@ -207,6 +217,7 @@ class EmployeeControllerTest {
         ResponseEntity<ApiResponse<Employee>> res = controller.updateEmployee(404L, new Employee());
 
         assertEquals(HttpStatus.NOT_FOUND, res.getStatusCode());
+        assertEquals("404", res.getBody().getStatusCode());
         assertEquals("Employee not found with id: 404", res.getBody().getMessage());
         assertNull(res.getBody().getData());
     }
@@ -221,6 +232,7 @@ class EmployeeControllerTest {
         ResponseEntity<ApiResponse<Void>> res = controller.deleteEmployee(1L);
 
         assertEquals(HttpStatus.OK, res.getStatusCode());
+        assertEquals("200", res.getBody().getStatusCode());
         assertEquals("Employee deleted successfully", res.getBody().getMessage());
         assertNull(res.getBody().getData());
     }
@@ -233,6 +245,7 @@ class EmployeeControllerTest {
         ResponseEntity<ApiResponse<Void>> res = controller.deleteEmployee(404L);
 
         assertEquals(HttpStatus.NOT_FOUND, res.getStatusCode());
+        assertEquals("404", res.getBody().getStatusCode());
         assertEquals("Employee not found with id: 404", res.getBody().getMessage());
     }
 }
