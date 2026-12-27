@@ -1,0 +1,9 @@
+# Author: viku.agent - loads every dashboard JSON found in /var/lib/grafana/dashboards.
+apiVersion: 1
+
+providers:
+  - name: HelloApp
+    type: file
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards

@@ -12,6 +12,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -30,6 +33,8 @@ import static org.mockito.Mockito.when;
  */
 @ExtendWith(MockitoExtension.class)
 class EmployeeControllerTest {
+
+    private static final Pageable PAGE = PageRequest.of(0, 20);
 
     @Mock
     private EmployeeService employeeService;
@@ -53,14 +58,14 @@ class EmployeeControllerTest {
         return e;
     }
 
-    // ---------- GET /allemployee ----------
+    // ---------- GET /api/v1/employees?active=true ----------
 
     @Test
-    @DisplayName("GET /allemployee returns 200 with data when employees exist")
+    @DisplayName("GET /api/v1/employees?active=true returns 200 with data when employees exist")
     void getAllActive_nonEmpty() {
-        when(employeeService.getAllActiveEmployees()).thenReturn(List.of(emp(1), emp(2)));
+        when(employeeService.getAllActiveEmployees(PAGE)).thenReturn(new PageImpl<>(List.of(emp(1), emp(2))));
 
-        ResponseEntity<ApiResponse<List<Employee>>> res = controller.getAllActiveEmployees();
+        ResponseEntity<ApiResponse<List<Employee>>> res = controller.getAllActiveEmployees(PAGE);
 
         assertEquals(HttpStatus.OK, res.getStatusCode());
         assertEquals("200", res.getBody().getStatusCode());
@@ -70,11 +75,11 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("GET /allemployee returns 200 with 'No active' message when empty")
+    @DisplayName("GET /api/v1/employees?active=true returns 200 with 'No active' message when empty")
     void getAllActive_empty() {
-        when(employeeService.getAllActiveEmployees()).thenReturn(List.of());
+        when(employeeService.getAllActiveEmployees(PAGE)).thenReturn(new PageImpl<>(List.of()));
 
-        ResponseEntity<ApiResponse<List<Employee>>> res = controller.getAllActiveEmployees();
+        ResponseEntity<ApiResponse<List<Employee>>> res = controller.getAllActiveEmployees(PAGE);
 
         assertEquals(HttpStatus.OK, res.getStatusCode());
         assertEquals("200", res.getBody().getStatusCode());
@@ -83,21 +88,21 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("GET /allemployee propagates service exceptions")
+    @DisplayName("GET /api/v1/employees?active=true propagates service exceptions")
     void getAllActive_serviceThrows() {
-        when(employeeService.getAllActiveEmployees()).thenThrow(new RuntimeException("db down"));
+        when(employeeService.getAllActiveEmployees(PAGE)).thenThrow(new RuntimeException("db down"));
 
-        assertThrows(RuntimeException.class, () -> controller.getAllActiveEmployees());
+        assertThrows(RuntimeException.class, () -> controller.getAllActiveEmployees(PAGE));
     }
 
-    // ---------- GET /allemployee-notactive ----------
+    // ---------- GET /api/v1/employees?active=false ----------
 
     @Test
-    @DisplayName("GET /allemployee-notactive returns 200 with data when employees exist")
+    @DisplayName("GET /api/v1/employees?active=false returns 200 with data when employees exist")
     void getAllNotActive_nonEmpty() {
-        when(employeeService.getAllNotActiveEmployees()).thenReturn(List.of(emp(3)));
+        when(employeeService.getAllNotActiveEmployees(PAGE)).thenReturn(new PageImpl<>(List.of(emp(3))));
 
-        ResponseEntity<ApiResponse<List<Employee>>> res = controller.getAllNotActiveEmployees();
+        ResponseEntity<ApiResponse<List<Employee>>> res = controller.getAllNotActiveEmployees(PAGE);
 
         assertEquals(HttpStatus.OK, res.getStatusCode());
         assertEquals("200", res.getBody().getStatusCode());
@@ -106,21 +111,21 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("GET /allemployee-notactive returns 200 with 'No inactive' message when empty")
+    @DisplayName("GET /api/v1/employees?active=false returns 200 with 'No inactive' message when empty")
     void getAllNotActive_empty() {
-        when(employeeService.getAllNotActiveEmployees()).thenReturn(List.of());
+        when(employeeService.getAllNotActiveEmployees(PAGE)).thenReturn(new PageImpl<>(List.of()));
 
-        ResponseEntity<ApiResponse<List<Employee>>> res = controller.getAllNotActiveEmployees();
+        ResponseEntity<ApiResponse<List<Employee>>> res = controller.getAllNotActiveEmployees(PAGE);
 
         assertEquals(HttpStatus.OK, res.getStatusCode());
         assertEquals("200", res.getBody().getStatusCode());
         assertEquals("No inactive (is_active=false) employees found", res.getBody().getMessage());
     }
 
-    // ---------- POST /addemployee ----------
+    // ---------- POST /api/v1/employees ----------
 
     @Test
-    @DisplayName("POST /addemployee returns 201 with created employee")
+    @DisplayName("POST /api/v1/employees returns 201 with created employee")
     void addEmployee_success() {
         Employee input = new Employee("Bob", "bob@example.com", "HR", true, null);
         Employee created = emp(10);
@@ -135,7 +140,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("POST /addemployee returns 400 with error message when service throws")
+    @DisplayName("POST /api/v1/employees returns 400 with error message when service throws")
     void addEmployee_failure() {
         when(employeeService.createEmployee(any(Employee.class)))
                 .thenThrow(new RuntimeException("NOT NULL constraint"));
@@ -150,7 +155,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("POST /addemployee with exception without message includes 'null' in message")
+    @DisplayName("POST /api/v1/employees with exception without message includes 'null' in message")
     void addEmployee_failureNullMessage() {
         when(employeeService.createEmployee(any(Employee.class))).thenThrow(new RuntimeException());
 
@@ -161,10 +166,10 @@ class EmployeeControllerTest {
         assertEquals("Employee could not be created: null", res.getBody().getMessage());
     }
 
-    // ---------- GET /employee/{id} ----------
+    // ---------- GET /api/v1/employees/{id} ----------
 
     @Test
-    @DisplayName("GET /employee/{id} returns 200 when found")
+    @DisplayName("GET /api/v1/employees/{id} returns 200 when found")
     void getById_found() {
         Employee e = emp(1);
         when(employeeService.getEmployeeById(1L)).thenReturn(Optional.of(e));
@@ -178,7 +183,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("GET /employee/{id} returns 404 when not found")
+    @DisplayName("GET /api/v1/employees/{id} returns 404 when not found")
     void getById_notFound() {
         when(employeeService.getEmployeeById(404L)).thenReturn(Optional.empty());
 
@@ -190,10 +195,10 @@ class EmployeeControllerTest {
         assertNull(res.getBody().getData());
     }
 
-    // ---------- PUT /employee/{id} ----------
+    // ---------- PUT /api/v1/employees/{id} ----------
 
     @Test
-    @DisplayName("PUT /employee/{id} returns 200 with updated employee")
+    @DisplayName("PUT /api/v1/employees/{id} returns 200 with updated employee")
     void update_found() {
         Employee payload = new Employee();
         payload.setName("New");
@@ -210,7 +215,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("PUT /employee/{id} returns 404 when not found")
+    @DisplayName("PUT /api/v1/employees/{id} returns 404 when not found")
     void update_notFound() {
         when(employeeService.updateEmployee(eq(404L), any(Employee.class))).thenReturn(Optional.empty());
 
@@ -222,10 +227,10 @@ class EmployeeControllerTest {
         assertNull(res.getBody().getData());
     }
 
-    // ---------- DELETE /employee/{id} ----------
+    // ---------- DELETE /api/v1/employees/{id} ----------
 
     @Test
-    @DisplayName("DELETE /employee/{id} returns 200 when deleted")
+    @DisplayName("DELETE /api/v1/employees/{id} returns 200 when deleted")
     void delete_success() {
         when(employeeService.deleteEmployee(1L)).thenReturn(true);
 
@@ -238,7 +243,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("DELETE /employee/{id} returns 404 when not found")
+    @DisplayName("DELETE /api/v1/employees/{id} returns 404 when not found")
     void delete_notFound() {
         when(employeeService.deleteEmployee(404L)).thenReturn(false);
 

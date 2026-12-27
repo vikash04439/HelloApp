@@ -28,7 +28,7 @@
 		<url/>
 	</scm>
 	<properties>
-		<java.version>21</java.version>
+		<java.version>25</java.version>
 		<!-- Author: viku.agent - timestamped test report folder (DDMMYYYYHHMM, UTC) -->
 		<maven.build.timestamp.format>ddMMyyyyHHmm</maven.build.timestamp.format>
 	</properties>

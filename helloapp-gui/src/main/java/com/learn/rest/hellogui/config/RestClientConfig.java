@@ -14,7 +14,8 @@ import org.springframework.web.client.RestClient;
 public class RestClientConfig {
 
     @Bean
-    public RestClient apiRestClient(@Value("${api.base-url}") String baseUrl) {
-        return RestClient.create(baseUrl);
+    // Built from the auto-configured builder so trace context propagates to the API
+    public RestClient apiRestClient(RestClient.Builder builder, @Value("${api.base-url}") String baseUrl) {
+        return builder.baseUrl(baseUrl).build();
     }
 }

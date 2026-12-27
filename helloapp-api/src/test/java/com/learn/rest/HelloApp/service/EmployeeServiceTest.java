@@ -12,6 +12,10 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,6 +31,8 @@ import static org.mockito.Mockito.*;
  */
 @ExtendWith(MockitoExtension.class)
 class EmployeeServiceTest {
+
+    private static final Pageable PAGE = PageRequest.of(0, 20);
 
     @Mock
     private EmployeeRepository employeeRepository;
@@ -45,39 +51,39 @@ class EmployeeServiceTest {
     @Test
     @DisplayName("getAllActiveEmployees returns repository result")
     void getAllActiveEmployees_returnsList() {
-        List<Employee> list = List.of(existing());
-        when(employeeRepository.findByIsActiveTrue()).thenReturn(list);
+        Page<Employee> list = new PageImpl<>(List.of(existing()));
+        when(employeeRepository.findByIsActiveTrueAndStatusNot(Employee.STATUS_DELETED, PAGE)).thenReturn(list);
 
-        assertSame(list, employeeService.getAllActiveEmployees());
-        verify(employeeRepository).findByIsActiveTrue();
+        assertSame(list, employeeService.getAllActiveEmployees(PAGE));
+        verify(employeeRepository).findByIsActiveTrueAndStatusNot(Employee.STATUS_DELETED, PAGE);
         verifyNoMoreInteractions(employeeRepository);
     }
 
     @Test
     @DisplayName("getAllActiveEmployees returns empty list when none")
     void getAllActiveEmployees_empty() {
-        when(employeeRepository.findByIsActiveTrue()).thenReturn(List.of());
+        when(employeeRepository.findByIsActiveTrueAndStatusNot(Employee.STATUS_DELETED, PAGE)).thenReturn(Page.empty());
 
-        assertTrue(employeeService.getAllActiveEmployees().isEmpty());
+        assertTrue(employeeService.getAllActiveEmployees(PAGE).isEmpty());
     }
 
     @Test
     @DisplayName("getAllNotActiveEmployees returns repository result")
     void getAllNotActiveEmployees_returnsList() {
-        List<Employee> list = List.of(existing());
-        when(employeeRepository.findByIsActiveFalse()).thenReturn(list);
+        Page<Employee> list = new PageImpl<>(List.of(existing()));
+        when(employeeRepository.findByIsActiveFalseAndStatusNot(Employee.STATUS_DELETED, PAGE)).thenReturn(list);
 
-        assertSame(list, employeeService.getAllNotActiveEmployees());
-        verify(employeeRepository).findByIsActiveFalse();
+        assertSame(list, employeeService.getAllNotActiveEmployees(PAGE));
+        verify(employeeRepository).findByIsActiveFalseAndStatusNot(Employee.STATUS_DELETED, PAGE);
         verifyNoMoreInteractions(employeeRepository);
     }
 
     @Test
     @DisplayName("getAllNotActiveEmployees returns empty list when none")
     void getAllNotActiveEmployees_empty() {
-        when(employeeRepository.findByIsActiveFalse()).thenReturn(List.of());
+        when(employeeRepository.findByIsActiveFalseAndStatusNot(Employee.STATUS_DELETED, PAGE)).thenReturn(Page.empty());
 
-        assertTrue(employeeService.getAllNotActiveEmployees().isEmpty());
+        assertTrue(employeeService.getAllNotActiveEmployees(PAGE).isEmpty());
     }
 
     // ---------- createEmployee ----------
@@ -87,19 +93,19 @@ class EmployeeServiceTest {
     @ValueSource(strings = {" ", "   ", "\t", "\n"})
     void createEmployee_blankStatusDefaultsToY(String status) {
         Employee input = new Employee("Bob", "bob@example.com", "HR", true, status);
-        when(employeeRepository.save(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
+        when(employeeRepository.saveAndFlush(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
 
         Employee result = employeeService.createEmployee(input);
 
         assertEquals("Y", result.getStatus());
-        verify(employeeRepository).save(input);
+        verify(employeeRepository).saveAndFlush(input);
     }
 
     @ParameterizedTest(name = "status [{0}] is preserved")
-    @ValueSource(strings = {"Y", "N", "S", "D"})
+    @ValueSource(strings = {"Y", "N", "S", "X"})
     void createEmployee_explicitStatusPreserved(String status) {
         Employee input = new Employee("Bob", "bob@example.com", "HR", true, status);
-        when(employeeRepository.save(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
+        when(employeeRepository.saveAndFlush(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
 
         assertEquals(status, employeeService.createEmployee(input).getStatus());
     }
@@ -110,7 +116,7 @@ class EmployeeServiceTest {
         Employee input = new Employee("Bob", "bob@example.com", "HR", false, "Y");
         Employee saved = new Employee("Bob", "bob@example.com", "HR", false, "Y");
         saved.setId(99L);
-        when(employeeRepository.save(input)).thenReturn(saved);
+        when(employeeRepository.saveAndFlush(input)).thenReturn(saved);
 
         Employee result = employeeService.createEmployee(input);
 
@@ -122,7 +128,7 @@ class EmployeeServiceTest {
     @DisplayName("createEmployee with null department and isActive=false is passed through")
     void createEmployee_nullDepartmentAllowed() {
         Employee input = new Employee("Bob", "bob@example.com", null, false, "Y");
-        when(employeeRepository.save(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
+        when(employeeRepository.saveAndFlush(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
 
         Employee result = employeeService.createEmployee(input);
 
@@ -134,7 +140,7 @@ class EmployeeServiceTest {
     @DisplayName("createEmployee propagates repository exceptions")
     void createEmployee_repositoryThrows() {
         Employee input = new Employee(null, null, null, null, null);
-        when(employeeRepository.save(any(Employee.class)))
+        when(employeeRepository.saveAndFlush(any(Employee.class)))
                 .thenThrow(new IllegalStateException("constraint violation"));
 
         assertThrows(IllegalStateException.class, () -> employeeService.createEmployee(input));
@@ -153,7 +159,7 @@ class EmployeeServiceTest {
     @DisplayName("getEmployeeById returns employee when found")
     void getEmployeeById_found() {
         Employee e = existing();
-        when(employeeRepository.findById(1L)).thenReturn(Optional.of(e));
+        when(employeeRepository.findByIdAndStatusNot(1L, Employee.STATUS_DELETED)).thenReturn(Optional.of(e));
 
         assertEquals(Optional.of(e), employeeService.getEmployeeById(1L));
     }
@@ -161,7 +167,7 @@ class EmployeeServiceTest {
     @Test
     @DisplayName("getEmployeeById returns empty when not found")
     void getEmployeeById_notFound() {
-        when(employeeRepository.findById(404L)).thenReturn(Optional.empty());
+        when(employeeRepository.findByIdAndStatusNot(404L, Employee.STATUS_DELETED)).thenReturn(Optional.empty());
 
         assertTrue(employeeService.getEmployeeById(404L).isEmpty());
     }
@@ -172,8 +178,8 @@ class EmployeeServiceTest {
     @DisplayName("updateEmployee updates all provided fields")
     void updateEmployee_allFields() {
         Employee e = existing();
-        when(employeeRepository.findById(1L)).thenReturn(Optional.of(e));
-        when(employeeRepository.save(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
+        when(employeeRepository.findByIdAndStatusNot(1L, Employee.STATUS_DELETED)).thenReturn(Optional.of(e));
+        when(employeeRepository.saveAndFlush(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
 
         Employee update = new Employee("Alicia", "alicia@example.com", "Finance", false, "N");
         Optional<Employee> result = employeeService.updateEmployee(1L, update);
@@ -192,8 +198,8 @@ class EmployeeServiceTest {
     @DisplayName("updateEmployee with all-null fields leaves entity unchanged but still saves")
     void updateEmployee_allNullFieldsNoChange() {
         Employee e = existing();
-        when(employeeRepository.findById(1L)).thenReturn(Optional.of(e));
-        when(employeeRepository.save(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
+        when(employeeRepository.findByIdAndStatusNot(1L, Employee.STATUS_DELETED)).thenReturn(Optional.of(e));
+        when(employeeRepository.saveAndFlush(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
 
         Optional<Employee> result = employeeService.updateEmployee(1L, new Employee());
 
@@ -203,15 +209,15 @@ class EmployeeServiceTest {
         assertEquals("Engineering", result.get().getDepartment());
         assertTrue(result.get().getIsActive());
         assertEquals("Y", result.get().getStatus());
-        verify(employeeRepository).save(e);
+        verify(employeeRepository).saveAndFlush(e);
     }
 
     @Test
     @DisplayName("updateEmployee partial update changes only provided fields")
     void updateEmployee_partial() {
         Employee e = existing();
-        when(employeeRepository.findById(1L)).thenReturn(Optional.of(e));
-        when(employeeRepository.save(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
+        when(employeeRepository.findByIdAndStatusNot(1L, Employee.STATUS_DELETED)).thenReturn(Optional.of(e));
+        when(employeeRepository.saveAndFlush(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
 
         Employee update = new Employee();
         update.setDepartment("Sales");
@@ -226,8 +232,8 @@ class EmployeeServiceTest {
     @DisplayName("updateEmployee can deactivate (isActive=false is non-null)")
     void updateEmployee_setIsActiveFalse() {
         Employee e = existing();
-        when(employeeRepository.findById(1L)).thenReturn(Optional.of(e));
-        when(employeeRepository.save(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
+        when(employeeRepository.findByIdAndStatusNot(1L, Employee.STATUS_DELETED)).thenReturn(Optional.of(e));
+        when(employeeRepository.saveAndFlush(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
 
         Employee update = new Employee();
         update.setIsActive(false);
@@ -240,8 +246,8 @@ class EmployeeServiceTest {
     @ValueSource(strings = {" ", "   "})
     void updateEmployee_blankStatusIgnored(String status) {
         Employee e = existing();
-        when(employeeRepository.findById(1L)).thenReturn(Optional.of(e));
-        when(employeeRepository.save(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
+        when(employeeRepository.findByIdAndStatusNot(1L, Employee.STATUS_DELETED)).thenReturn(Optional.of(e));
+        when(employeeRepository.saveAndFlush(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
 
         Employee update = new Employee();
         update.setStatus(status);
@@ -253,8 +259,8 @@ class EmployeeServiceTest {
     @DisplayName("updateEmployee allows empty-string name/email/department (only null is skipped)")
     void updateEmployee_emptyStringsAreApplied() {
         Employee e = existing();
-        when(employeeRepository.findById(1L)).thenReturn(Optional.of(e));
-        when(employeeRepository.save(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
+        when(employeeRepository.findByIdAndStatusNot(1L, Employee.STATUS_DELETED)).thenReturn(Optional.of(e));
+        when(employeeRepository.saveAndFlush(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
 
         Employee update = new Employee();
         update.setName("");
@@ -271,8 +277,8 @@ class EmployeeServiceTest {
     @DisplayName("updateEmployee does not change the id from the payload")
     void updateEmployee_ignoresPayloadId() {
         Employee e = existing();
-        when(employeeRepository.findById(1L)).thenReturn(Optional.of(e));
-        when(employeeRepository.save(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
+        when(employeeRepository.findByIdAndStatusNot(1L, Employee.STATUS_DELETED)).thenReturn(Optional.of(e));
+        when(employeeRepository.saveAndFlush(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
 
         Employee update = new Employee();
         update.setId(555L);
@@ -280,7 +286,7 @@ class EmployeeServiceTest {
 
         ArgumentCaptor<Employee> captor = ArgumentCaptor.forClass(Employee.class);
         employeeService.updateEmployee(1L, update);
-        verify(employeeRepository).save(captor.capture());
+        verify(employeeRepository).saveAndFlush(captor.capture());
 
         assertEquals(1L, captor.getValue().getId());
     }
@@ -288,38 +294,69 @@ class EmployeeServiceTest {
     @Test
     @DisplayName("updateEmployee returns empty and never saves when id not found")
     void updateEmployee_notFound() {
-        when(employeeRepository.findById(404L)).thenReturn(Optional.empty());
+        when(employeeRepository.findByIdAndStatusNot(404L, Employee.STATUS_DELETED)).thenReturn(Optional.empty());
 
         assertTrue(employeeService.updateEmployee(404L, new Employee("A", "a@b.c", "D", true, "Y")).isEmpty());
-        verify(employeeRepository, never()).save(any());
+        verify(employeeRepository, never()).saveAndFlush(any());
     }
 
     @Test
     @DisplayName("updateEmployee with null payload throws NPE")
     void updateEmployee_nullPayload() {
-        when(employeeRepository.findById(1L)).thenReturn(Optional.of(existing()));
+        when(employeeRepository.findByIdAndStatusNot(1L, Employee.STATUS_DELETED)).thenReturn(Optional.of(existing()));
 
         assertThrows(NullPointerException.class, () -> employeeService.updateEmployee(1L, null));
-        verify(employeeRepository, never()).save(any());
+        verify(employeeRepository, never()).saveAndFlush(any());
     }
 
     // ---------- deleteEmployee ----------
 
     @Test
-    @DisplayName("deleteEmployee deletes and returns true when exists")
+    @DisplayName("deleteEmployee soft-deletes: sets isActive=false and status='D' without removing the row")
     void deleteEmployee_exists() {
-        when(employeeRepository.existsById(1L)).thenReturn(true);
+        Employee e = existing();
+        when(employeeRepository.findByIdAndStatusNot(1L, Employee.STATUS_DELETED)).thenReturn(Optional.of(e));
 
         assertTrue(employeeService.deleteEmployee(1L));
-        verify(employeeRepository).deleteById(1L);
+
+        assertFalse(e.getIsActive());
+        assertEquals("D", e.getStatus());
+        verify(employeeRepository).save(e);
+        verify(employeeRepository, never()).deleteById(any());
+        verify(employeeRepository, never()).delete(any());
     }
 
     @Test
-    @DisplayName("deleteEmployee returns false and does not delete when missing")
+    @DisplayName("deleteEmployee returns false and does not save when missing or already deleted")
     void deleteEmployee_missing() {
-        when(employeeRepository.existsById(404L)).thenReturn(false);
+        when(employeeRepository.findByIdAndStatusNot(404L, Employee.STATUS_DELETED)).thenReturn(Optional.empty());
 
         assertFalse(employeeService.deleteEmployee(404L));
+        verify(employeeRepository, never()).save(any());
         verify(employeeRepository, never()).deleteById(any());
+    }
+
+    // ---------- reserved status 'D' ----------
+
+    @ParameterizedTest
+    @ValueSource(strings = {"D", "d"})
+    @DisplayName("createEmployee rejects the reserved deleted status")
+    void createEmployee_reservedStatusRejected(String status) {
+        Employee input = new Employee("Bob", "bob@example.com", "HR", true, status);
+
+        assertThrows(InvalidStatusException.class, () -> employeeService.createEmployee(input));
+        verify(employeeRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    @DisplayName("updateEmployee rejects the reserved deleted status")
+    void updateEmployee_reservedStatusRejected() {
+        when(employeeRepository.findByIdAndStatusNot(1L, Employee.STATUS_DELETED)).thenReturn(Optional.of(existing()));
+
+        Employee update = new Employee();
+        update.setStatus("D");
+
+        assertThrows(InvalidStatusException.class, () -> employeeService.updateEmployee(1L, update));
+        verify(employeeRepository, never()).saveAndFlush(any());
     }
 }

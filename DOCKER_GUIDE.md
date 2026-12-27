@@ -12,7 +12,7 @@ HelloApp is split into **two independently deployable Spring Boot services**:
 | `helloapp-api` | `helloapp-api/` | `8081` | Employee REST API (owns the datasource) |
 
 The browser talks only to the GUI (`8080`). The GUI forwards Employee API calls
-(`/allemployee`, `/addemployee`, `/employee/**`) to the API service over HTTP.
+(`/api/v1/employees/**`) to the API service over HTTP.
 
 ## Prerequisites
 
@@ -49,7 +49,7 @@ docker run -d -p 8080:8080 --name helloapp-gui \
 ### Step 3: Access the Application
 
 - GUI (dashboard + employee UI): `http://localhost:8080`
-- API (direct, Basic auth `partner` / `partner123`): `http://localhost:8081/allemployee`
+- API (direct, Basic auth `partner` / `partner123`): `http://localhost:8081/api/v1/employees`
 - H2 Console (API): `http://localhost:8081/h2-console`
 
 ### Step 4: Stop & Remove the Containers
@@ -219,10 +219,10 @@ Once running, you can test the endpoints:
 curl http://localhost:8080/hello
 
 # Get all employees
-curl http://localhost:8080/allemployee
+curl http://localhost:8080/api/v1/employees
 
 # Add new employee
-curl -X POST http://localhost:8080/addemployee \
+curl -X POST http://localhost:8080/api/v1/employees \
   -H "Content-Type: application/json" \
   -d '{"name":"John Doe","email":"john@example.com","status":"Y"}'
 ```

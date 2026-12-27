@@ -1,0 +1,25 @@
+# Author: viku.agent - single-binary Tempo that receives OTLP spans from the services.
+# Local storage under /tmp so no volume permissions are needed; traces are lost when the container is recreated.
+server:
+  http_listen_port: 3200
+
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: 0.0.0.0:4317
+        http:
+          endpoint: 0.0.0.0:4318
+
+storage:
+  trace:
+    backend: local
+    wal:
+      path: /tmp/tempo/wal
+    local:
+      path: /tmp/tempo/blocks
+
+compactor:
+  compaction:
+    block_retention: 24h

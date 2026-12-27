@@ -3,6 +3,7 @@ package com.learn.rest.HelloApp;
 import com.learn.rest.HelloApp.entity.Employee;
 import com.learn.rest.HelloApp.repository.EmployeeRepository;
 import com.learn.rest.HelloApp.service.EmployeeService;
+import org.springframework.data.domain.PageRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,11 +26,11 @@ class HelloAppApplicationTests {
 	}
 
 	/**
-	 * Test GET /allemployee returns only active employees
+	 * Test GET /api/v1/employees returns only active employees
 	 */
 	@Test
 	void testGetAllActiveEmployees() {
-		List<Employee> activeEmployees = employeeService.getAllActiveEmployees();
+		List<Employee> activeEmployees = employeeService.getAllActiveEmployees(PageRequest.of(0, 100)).getContent();
 		assertNotNull(activeEmployees);
 		assertTrue(activeEmployees.size() > 0, "Should have at least one active employee from seed data");
 		for (Employee emp : activeEmployees) {
@@ -38,11 +39,11 @@ class HelloAppApplicationTests {
 	}
 
 	/**
-	 * Test GET /allemployee-notactive returns only inactive employees
+	 * Test GET /api/v1/employees?active=false returns only inactive employees
 	 */
 	@Test
 	void testGetAllNotActiveEmployees() {
-		List<Employee> notActiveEmployees = employeeService.getAllNotActiveEmployees();
+		List<Employee> notActiveEmployees = employeeService.getAllNotActiveEmployees(PageRequest.of(0, 100)).getContent();
 		assertNotNull(notActiveEmployees);
 		for (Employee emp : notActiveEmployees) {
 			assertFalse(emp.getIsActive(), "All returned employees should be inactive");
@@ -50,7 +51,7 @@ class HelloAppApplicationTests {
 	}
 
 	/**
-	 * Test POST /addemployee with explicit status value
+	 * Test POST /api/v1/employees with explicit status value
 	 */
 	@Test
 	void testAddEmployeeWithExplicitStatus() {
@@ -66,7 +67,7 @@ class HelloAppApplicationTests {
 	}
 
 	/**
-	 * Test POST /addemployee with null status defaults to 'Y'
+	 * Test POST /api/v1/employees with null status defaults to 'Y'
 	 */
 	@Test
 	void testAddEmployeeWithNullStatusDefaultsToY() {
@@ -82,7 +83,7 @@ class HelloAppApplicationTests {
 	}
 
 	/**
-	 * Test POST /addemployee with empty status defaults to 'Y'
+	 * Test POST /api/v1/employees with empty status defaults to 'Y'
 	 */
 	@Test
 	void testAddEmployeeWithEmptyStatusDefaultsToY() {
@@ -98,7 +99,7 @@ class HelloAppApplicationTests {
 	}
 
 	/**
-	 * Test POST /addemployee accepts client-supplied isActive value
+	 * Test POST /api/v1/employees accepts client-supplied isActive value
 	 */
 	@Test
 	void testAddEmployeeAcceptsClientIsActiveValue() {
@@ -106,7 +107,7 @@ class HelloAppApplicationTests {
 		Employee savedActive = employeeService.createEmployee(activeEmp);
 		assertTrue(savedActive.getIsActive(), "Should save with isActive=true");
 
-		Employee inactiveEmp = new Employee("Inactive Employee", "inactive@example.com", "Support", false, "D");
+		Employee inactiveEmp = new Employee("Inactive Employee", "inactive@example.com", "Support", false, "N");
 		Employee savedInactive = employeeService.createEmployee(inactiveEmp);
 		assertFalse(savedInactive.getIsActive(), "Should save with isActive=false");
 	}

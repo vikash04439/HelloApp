@@ -43,7 +43,7 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-	</dependencies>
+	<!-- Author: viku.agent - auto-configured RestClient.Builder (carries trace propagation) --><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-restclient</artifactId></dependency><!-- Author: viku.agent - observability: Actuator probes, Prometheus metrics, OpenTelemetry tracing (OTLP) --><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-opentelemetry</artifactId></dependency><dependency><groupId>io.micrometer</groupId><artifactId>micrometer-registry-prometheus</artifactId></dependency></dependencies>
 
 	<build>
 		<finalName>helloapp-gui</finalName>

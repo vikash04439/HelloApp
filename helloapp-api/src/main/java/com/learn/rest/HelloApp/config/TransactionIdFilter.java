@@ -31,6 +31,12 @@ public class TransactionIdFilter extends OncePerRequestFilter {
     @Value("${applicationNode:}")
     private String applicationNode;
 
+    // Probe calls (every few seconds from orchestrators) are not worth logging
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return request.getRequestURI().startsWith("/actuator/health");
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,

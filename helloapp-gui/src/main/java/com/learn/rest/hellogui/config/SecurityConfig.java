@@ -57,6 +57,9 @@ public class SecurityConfig {
                         // Public landing page, system dashboard/JSON and static resources.
                         .requestMatchers("/", "/dashboard", "/welcome",
                                 "/css/**", "/js/**", "/images/**", "/favicon.ico").permitAll()
+                        // Health + liveness/readiness probes are public (orchestrator healthchecks);
+                        // /actuator/prometheus stays behind Basic auth.
+                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         // Employee UI page + all proxied Employee API paths require authentication.
                         .anyRequest().authenticated()
                 )

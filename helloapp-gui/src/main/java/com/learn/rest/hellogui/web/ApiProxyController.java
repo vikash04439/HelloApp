@@ -15,7 +15,7 @@ import java.io.IOException;
  * Backend-for-Frontend (BFF) proxy.
  *
  * The browser keeps calling the Employee endpoints using same-origin relative
- * URLs (e.g. {@code /allemployee}); this controller forwards each call to the
+ * URLs (e.g. {@code /api/v1/employees}); this controller forwards each call to the
  * Employee API microservice over HTTP, passing the incoming {@code Authorization}
  * header through so the same Basic-Auth credentials authorize the downstream call.
  * The API response (status, content-type and body) is returned unchanged.
@@ -29,43 +29,46 @@ public class ApiProxyController {
         this.apiRestClient = apiRestClient;
     }
 
-    @GetMapping("/allemployee")
-    public ResponseEntity<byte[]> allEmployee(HttpServletRequest request) {
+    @GetMapping("/api/v1/employees")
+    public ResponseEntity<byte[]> listEmployees(HttpServletRequest request) {
         return forward(HttpMethod.GET, request, null);
     }
 
-    @GetMapping("/allemployee-notactive")
-    public ResponseEntity<byte[]> allEmployeeNotActive(HttpServletRequest request) {
-        return forward(HttpMethod.GET, request, null);
-    }
-
-    @PostMapping("/addemployee")
+    @PostMapping("/api/v1/employees")
     public ResponseEntity<byte[]> addEmployee(HttpServletRequest request,
                                               @RequestBody(required = false) byte[] body) {
         return forward(HttpMethod.POST, request, body);
     }
 
-    @GetMapping("/employee/{id}")
+    @GetMapping("/api/v1/employees/{id}")
     public ResponseEntity<byte[]> getEmployee(HttpServletRequest request) {
         return forward(HttpMethod.GET, request, null);
     }
 
-    @PutMapping("/employee/{id}")
-    public ResponseEntity<byte[]> updateEmployee(HttpServletRequest request,
-                                                 @RequestBody(required = false) byte[] body) {
+    @PutMapping("/api/v1/employees/{id}")
+    public ResponseEntity<byte[]> replaceEmployee(HttpServletRequest request,
+                                                  @RequestBody(required = false) byte[] body) {
         return forward(HttpMethod.PUT, request, body);
     }
 
-    @DeleteMapping("/employee/{id}")
+    @PatchMapping("/api/v1/employees/{id}")
+    public ResponseEntity<byte[]> updateEmployee(HttpServletRequest request,
+                                                 @RequestBody(required = false) byte[] body) {
+        return forward(HttpMethod.PATCH, request, body);
+    }
+
+    @DeleteMapping("/api/v1/employees/{id}")
     public ResponseEntity<byte[]> deleteEmployee(HttpServletRequest request) {
         return forward(HttpMethod.DELETE, request, null);
     }
-
     /**
      * Forwards the current request (same path) to the Employee API and relays the response.
      */
     private ResponseEntity<byte[]> forward(HttpMethod method, HttpServletRequest request, byte[] body) {
         String path = request.getRequestURI();
+        if (request.getQueryString() != null) {
+            path += "?" + request.getQueryString();
+        }
 
         return apiRestClient.method(method)
                 .uri(path)

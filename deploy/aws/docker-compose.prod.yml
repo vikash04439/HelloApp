@@ -34,10 +34,8 @@ services:
       - api-logs:/app/logs
     restart: unless-stopped
     healthcheck:
-      # /allemployee requires Basic auth; header is partner:partner123 base64-encoded.
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider",
-             "--header=Authorization: Basic cGFydG5lcjpwYXJ0bmVyMTIz",
-             "http://localhost:8081/allemployee"]
+      # Author: viku.agent - public Actuator readiness probe (readinessState + db), no credentials needed.
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8081/actuator/health/readiness"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -58,7 +56,8 @@ services:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/dashboard"]
+      # Author: viku.agent - public Actuator readiness probe.
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health/readiness"]
       interval: 30s
       timeout: 10s
       retries: 3

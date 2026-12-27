@@ -70,8 +70,8 @@
         $('emp-tbody').innerHTML = '';
 
         Promise.all([
-            api('/allemployee').catch(function () { return { data: [] }; }),
-            api('/allemployee-notactive').catch(function () { return { data: [] }; })
+            api('/api/v1/employees?active=true&size=100').catch(function () { return { data: [] }; }),
+            api('/api/v1/employees?active=false&size=100').catch(function () { return { data: [] }; })
         ]).then(function (results) {
             var active = (results[0] && results[0].data) || [];
             var inactive = (results[1] && results[1].data) || [];
@@ -197,8 +197,8 @@
         var btn = $('btn-save');
         btn.disabled = true;
         var req = id
-            ? api('/employee/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-            : api('/addemployee', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            ? api('/api/v1/employees/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+            : api('/api/v1/employees', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         req.then(function () {
             toast(id ? 'Employee updated successfully.' : 'Employee created successfully.', 'success');
             closeModal();
@@ -210,8 +210,8 @@
 
     function removeEmployee(emp) {
         if (!emp) return;
-        if (!window.confirm('Delete "' + emp.name + '"? This cannot be undone.')) return;
-        api('/employee/' + emp.id, { method: 'DELETE' })
+        if (!window.confirm('Delete "' + emp.name + '"? It will be removed from all lists.')) return;
+        api('/api/v1/employees/' + emp.id, { method: 'DELETE' })
             .then(function () { toast('Employee deleted.', 'success'); loadEmployees(); })
             .catch(function (err) { toast(err.message || 'Delete failed.', 'error'); });
     }

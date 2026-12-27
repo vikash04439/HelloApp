@@ -57,7 +57,7 @@ No more random password will be generated in the console!
 **For REST APIs:**
 ```bash
 # Using curl with Basic Authentication
-curl -u admin:admin123 http://localhost:8080/allemployee
+curl -u admin:admin123 http://localhost:8080/api/v1/employees
 
 # Using Postman
 - Select "Basic Auth" in the Authorization tab
@@ -109,7 +109,7 @@ If you want certain endpoints to NOT require authentication, modify the `securit
 ```java
 .authorizeHttpRequests(authz -> authz
         // Add your public endpoints here
-        .requestMatchers("/allemployee", "/addemployee", "/allemployee-notactive").permitAll()
+        .requestMatchers("/api/v1/employees/**").permitAll()
         // All others require authentication
         .anyRequest().authenticated()
 )

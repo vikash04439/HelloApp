@@ -5,7 +5,7 @@
 # ============================================================
 
 # Stage 1: Build
-FROM maven:3.9-eclipse-temurin-21 AS builder
+FROM maven:3.9-eclipse-temurin-25 AS builder
 WORKDIR /app
 
 # Copy parent + module poms first for dependency caching
@@ -19,7 +19,7 @@ COPY helloapp-api/src helloapp-api/src
 RUN mvn -q -pl helloapp-api -am clean package -DskipTests
 
 # Stage 2: Runtime
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 COPY --from=builder /app/helloapp-api/target/helloapp-api.jar app.jar
 

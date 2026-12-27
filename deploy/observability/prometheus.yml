@@ -1,0 +1,39 @@
+# Author: viku.agent - scrape both services' Actuator Prometheus endpoint.
+# /actuator/prometheus is behind Basic auth (same partner credentials as the REST API).
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: helloapp-api
+    metrics_path: /actuator/prometheus
+    basic_auth:
+      username: partner
+      password: partner123
+    static_configs:
+      - targets: ["helloapp-api:8081"]
+
+  - job_name: helloapp-gui
+    metrics_path: /actuator/prometheus
+    basic_auth:
+      username: partner
+      password: partner123
+    static_configs:
+      - targets: ["helloapp-gui:8080"]
+
+  # SIT profile (MySQL) services - targets are simply "down" unless `--profile sit` is used.
+  - job_name: helloapp-api-sit
+    metrics_path: /actuator/prometheus
+    basic_auth:
+      username: partner
+      password: partner123
+    static_configs:
+      - targets: ["helloapp-api-sit:9090"]
+
+  - job_name: helloapp-gui-sit
+    metrics_path: /actuator/prometheus
+    basic_auth:
+      username: partner
+      password: partner123
+    static_configs:
+      - targets: ["helloapp-gui-sit:8080"]

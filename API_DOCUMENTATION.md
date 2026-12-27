@@ -17,7 +17,7 @@ As of the microservice split, the API runs as its own service (`helloapp-api`) o
 | Content type | `application/json` |
 | Character set | `UTF-8` |
 
-> There is **no** `/api` prefix. Endpoints are mounted directly at the root, e.g. `http://localhost:8081/allemployee`.
+> Endpoints are versioned under `/api/v1/employees`, e.g. `http://localhost:8081/api/v1/employees`.
 
 ---
 
@@ -84,7 +84,7 @@ Every Employee endpoint returns a consistent JSON envelope (`ApiResponse`):
 | `email` | string | no | Employee email. |
 | `department` | string | yes | Department name. |
 | `isActive` | boolean | no | Active flag. Serialized as `isActive` in JSON. |
-| `status` | string (1 char) | no | Single-character status. Defaults to `"Y"` on create if omitted/blank. |
+| `status` | string (1 char) | no | Single-character status. Defaults to `"Y"` on create if omitted/blank. `"D"` is reserved for soft-deleted employees. |
 | `createdOn` | string (ISO-8601) | read-only | Set automatically on creation. |
 | `modifiedOn` | string (ISO-8601) | read-only | Updated automatically on modification. |
 
@@ -110,12 +110,13 @@ Every Employee endpoint returns a consistent JSON envelope (`ApiResponse`):
 ### 5.1 List Active Employees
 
 ```
-GET /allemployee
+GET /api/v1/employees
 ```
-Returns all employees where `isActive = true`.
+Returns a page of employees where `isActive = true` (`active=true` is the default).
 
 - **Auth:** Required
 - **Success:** `200 OK`
+- **Query params:** `page` (0-based, default `0`), `size` (default `20`, max `100`), `sort` (`property,asc|desc`, default `id`; repeatable, e.g. `sort=name,asc&sort=id,desc`). An unknown sort property returns `400`.
 
 **Response `200`:**
 ```json
@@ -134,7 +135,9 @@ Returns all employees where `isActive = true`.
       "modifiedOn": "2026-09-27T10:15:00"
     }
   ],
-  "timestamp": "2026-09-27T12:21:35.123"
+  "timestamp": "2026-09-27T12:21:35.123",
+  "statusCode": "200",
+  "pagination": { "page": 0, "size": 20, "totalElements": 1, "totalPages": 1, "sort": "id: ASC" }
 }
 ```
 If none are found, still returns `200 OK` with an empty `data` array and the message `"No active (is_active=true) employees found"`.
@@ -144,21 +147,21 @@ If none are found, still returns `200 OK` with an empty `data` array and the mes
 ### 5.2 List Inactive Employees
 
 ```
-GET /allemployee-notactive
+GET /api/v1/employees?active=false
 ```
-Returns all employees where `isActive = false`.
+Returns a page of employees where `isActive = false`, with the same paging and sorting params.
 
 - **Auth:** Required
 - **Success:** `200 OK`
 
-Behaves like `/allemployee` but for inactive employees. Empty result returns `200 OK` with an empty array and message `"No inactive (is_active=false) employees found"`.
+Behaves like `GET /api/v1/employees` (active) but for inactive employees. Empty result returns `200 OK` with an empty array and message `"No inactive (is_active=false) employees found"`.
 
 ---
 
 ### 5.3 Get Employee by ID
 
 ```
-GET /employee/{id}
+GET /api/v1/employees/{id}
 ```
 
 - **Auth:** Required
@@ -191,7 +194,7 @@ GET /employee/{id}
 ### 5.4 Create Employee
 
 ```
-POST /addemployee
+POST /api/v1/employees
 ```
 
 - **Auth:** Required
@@ -236,7 +239,7 @@ POST /addemployee
 ### 5.5 Update Employee
 
 ```
-PUT /employee/{id}
+PUT /api/v1/employees/{id}
 ```
 Partial update — only non-null fields in the request body are applied.
 
@@ -277,11 +280,12 @@ Partial update — only non-null fields in the request body are applied.
 
 ---
 
-### 5.6 Delete Employee
+### 5.6 Delete Employee (soft delete)
 
 ```
-DELETE /employee/{id}
+DELETE /api/v1/employees/{id}
 ```
+The row is **not removed**: it is marked `isActive = false` and `status = "D"`. Soft-deleted employees are hidden everywhere — they are excluded from both list endpoints, and `GET`/`PUT`/`PATCH`/`DELETE` on their `id` return `404`. Their email stays reserved (a new employee cannot reuse it). Status `"D"` is reserved and cannot be set through `POST`, `PUT` or `PATCH` (`400`).
 
 - **Auth:** Required
 - **Path param:** `id` (long)
@@ -340,12 +344,12 @@ Returns application/runtime/OS info as JSON. **Not** wrapped in the `ApiResponse
 
 | Method | Path | Auth | Success | Description |
 |--------|------|------|---------|-------------|
-| GET | `/allemployee` | ✅ | 200 | List active employees |
-| GET | `/allemployee-notactive` | ✅ | 200 | List inactive employees |
-| GET | `/employee/{id}` | ✅ | 200 / 404 | Get one employee |
-| POST | `/addemployee` | ✅ | 201 / 400 | Create employee |
-| PUT | `/employee/{id}` | ✅ | 200 / 404 | Partial update employee |
-| DELETE | `/employee/{id}` | ✅ | 200 / 404 | Delete employee |
+| GET | `/api/v1/employees` (`?active=true` default) | ✅ | 200 | List active employees |
+| GET | `/api/v1/employees?active=false` | ✅ | 200 | List inactive employees |
+| GET | `/api/v1/employees/{id}` | ✅ | 200 / 404 | Get one employee |
+| POST | `/api/v1/employees` | ✅ | 201 / 400 | Create employee |
+| PUT / PATCH | `/api/v1/employees/{id}` | ✅ | 200 / 404 / 409 | Partial update employee |
+| DELETE | `/api/v1/employees/{id}` | ✅ | 200 / 404 | Soft-delete employee |
 | GET | `/welcome` | ❌ | 200 | System info (no envelope) |
 
 ---
@@ -368,7 +372,7 @@ Returns application/runtime/OS info as JSON. **Not** wrapped in the `ApiResponse
 - **Authentication:** Every Employee request must include the `Authorization: Basic <base64>` header. Never hard-code credentials in shipped frontend code — proxy through a backend-for-frontend or use environment configuration.
 - **Envelope:** Read the payload from the `data` field; use `message` for user-facing feedback and `transactionId` for support/log correlation.
 - **`isActive` field:** Serialized as `isActive` (not `active`) — match this key exactly in the frontend model.
-- **Partial updates:** `PUT /employee/{id}` accepts a subset of fields; omit or send `null` for fields you don't want to change.
+- **Partial updates:** `PUT`/`PATCH /api/v1/employees/{id}` accept a subset of fields; omit or send `null` for fields you don't want to change.
 - **CORS:** Not currently configured. If the frontend runs on a different origin (e.g. `http://localhost:3000`), enable CORS on the server, for example:
   ```java
   // Add to a @Configuration class
@@ -394,23 +398,23 @@ Returns application/runtime/OS info as JSON. **Not** wrapped in the `ApiResponse
 
 ```bash
 # List active employees
-curl -u partner:partner123 http://localhost:8080/allemployee
+curl -u partner:partner123 http://localhost:8080/api/v1/employees
 
 # Get one employee
-curl -u partner:partner123 http://localhost:8080/employee/1
+curl -u partner:partner123 http://localhost:8080/api/v1/employees/1
 
 # Create an employee
-curl -u partner:partner123 -X POST http://localhost:8080/addemployee \
+curl -u partner:partner123 -X POST http://localhost:8080/api/v1/employees \
   -H "Content-Type: application/json" \
   -d '{"name":"John Smith","email":"john.smith@example.com","department":"Finance","isActive":true}'
 
 # Update an employee (partial)
-curl -u partner:partner123 -X PUT http://localhost:8080/employee/1 \
+curl -u partner:partner123 -X PUT http://localhost:8080/api/v1/employees/1 \
   -H "Content-Type: application/json" \
   -d '{"department":"Operations","isActive":false}'
 
 # Delete an employee
-curl -u partner:partner123 -X DELETE http://localhost:8080/employee/1
+curl -u partner:partner123 -X DELETE http://localhost:8080/api/v1/employees/1
 
 # Public system info
 curl http://localhost:8080/welcome
@@ -424,7 +428,7 @@ const authHeader = "Basic " + btoa("partner:partner123");
 
 // List active employees
 async function getActiveEmployees() {
-  const res = await fetch(`${BASE_URL}/allemployee`, {
+  const res = await fetch(`${BASE_URL}/api/v1/employees`, {
     headers: { "Authorization": authHeader }
   });
   const body = await res.json();
@@ -433,7 +437,7 @@ async function getActiveEmployees() {
 
 // Create an employee
 async function createEmployee(employee) {
-  const res = await fetch(`${BASE_URL}/addemployee`, {
+  const res = await fetch(`${BASE_URL}/api/v1/employees`, {
     method: "POST",
     headers: {
       "Authorization": authHeader,

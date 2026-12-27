@@ -83,6 +83,9 @@ public class SecurityConfig {
                         // by the client-side fetch() calls to the Employee REST API.
                         .requestMatchers("/", "/dashboard", "/welcome",
                                 "/css/**", "/js/**", "/images/**", "/favicon.ico").permitAll()
+                        // Health + liveness/readiness probes are public (orchestrator healthchecks);
+                        // /actuator/prometheus and everything else stays behind Basic auth.
+                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         // All other requests require authentication
                         .anyRequest().authenticated()
                 )

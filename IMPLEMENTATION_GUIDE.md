@@ -6,21 +6,21 @@ HelloApp is a Maven multi-module project producing **two independently deployabl
 
 ```
 HelloApp/                 (parent pom, packaging=pom)
-├── helloapp-api/         Employee REST API — owns the datasource      → port 8081
-│   └── com.learn.rest.HelloApp (controllers, service, repository,
-│       entity, dto, security + transaction filters)
-└── helloapp-gui/         Thymeleaf GUI + BFF proxy (user entry point)  → port 8080
-    └── com.learn.rest.hellogui (WelcomeController, ApiProxyController,
+â”œâ”€â”€ helloapp-api/         Employee REST API â€” owns the datasource      â†’ port 8081
+â”‚   â””â”€â”€ com.learn.rest.HelloApp (controllers, service, repository,
+â”‚       entity, dto, security + transaction filters)
+â””â”€â”€ helloapp-gui/         Thymeleaf GUI + BFF proxy (user entry point)  â†’ port 8080
+    â””â”€â”€ com.learn.rest.hellogui (WelcomeController, ApiProxyController,
         RestClientConfig, SecurityConfig)
 ```
 
 **Request flow**
 
 ```
-Browser → helloapp-gui (8080)
-            ├── serves /dashboard, /employees (Thymeleaf)
-            └── ApiProxyController forwards /allemployee, /addemployee,
-                /employee/** → helloapp-api (8081) → database
+Browser â†’ helloapp-gui (8080)
+            â”œâ”€â”€ serves /dashboard, /employees (Thymeleaf)
+            â””â”€â”€ ApiProxyController forwards /api/v1/employees
+                /api/v1/employees/** â†’ helloapp-api (8081) â†’ database
 ```
 
 The browser only talks to the GUI. The GUI authenticates the user (Basic Auth) and
@@ -33,10 +33,10 @@ using same-origin relative URLs unchanged. The GUI's security user must match th
 # Build everything (both modules)
 ./mvnw clean install
 
-# Terminal 1 — API (port 8081)
+# Terminal 1 â€” API (port 8081)
 ./mvnw -pl helloapp-api spring-boot:run
 
-# Terminal 2 — GUI (port 8080)
+# Terminal 2 â€” GUI (port 8080)
 ./mvnw -pl helloapp-gui spring-boot:run
 ```
 
@@ -49,7 +49,7 @@ For containerized runs see `DOCKER_GUIDE.md`.
 
 ## Spring Security - Both Options Implemented
 
-### ✅ Implementation Complete
+### âœ… Implementation Complete
 
 Both `application.properties` and `SecurityConfig.java` are now working **together**.
 
@@ -75,11 +75,10 @@ spring.security.user.password=admin123
 
 | Endpoint | Authentication Required | Notes |
 |----------|-------------------------|-------|
-| `/h2-console/**` | ❌ NO | Public access, no login needed |
-| All other endpoints | ✅ YES | Requires Basic Auth credentials |
-| `/allemployee` | ✅ YES | Requires authentication |
-| `/addemployee` | ✅ YES | Requires authentication |
-| `/hello` | ✅ YES | Requires authentication |
+| `/h2-console/**` | âŒ NO | Public access, no login needed |
+| All other endpoints | âœ… YES | Requires Basic Auth credentials |
+| `/api/v1/employees/**` | âœ… YES | Requires authentication |
+| `/hello` | âœ… YES | Requires authentication |
 
 ---
 
@@ -89,7 +88,7 @@ spring.security.user.password=admin123
 
 **Using cURL:**
 ```bash
-curl -u admin:admin123 http://localhost:8080/allemployee
+curl -u admin:admin123 http://localhost:8080/api/v1/employees
 ```
 
 **Using Postman:**
@@ -108,7 +107,7 @@ Status: 200 OK
 ### **2. Access without Authentication**
 
 ```bash
-curl http://localhost:8080/allemployee
+curl http://localhost:8080/api/v1/employees
 ```
 
 **Expected Response:**
@@ -145,33 +144,33 @@ Then restart the application. `SecurityConfig.java` will automatically pick up t
 ## Current Configuration Summary
 
 ```
-┌─────────────────────────────────────────────┐
-│   application.properties                    │
-│   ├─ spring.security.user.name=admin       │
-│   └─ spring.security.user.password=admin123│
-└──────────────┬──────────────────────────────┘
-               │ (read by)
-               ▼
-┌─────────────────────────────────────────────┐
-│   SecurityConfig.java                       │
-│   ├─ @Value injects credentials            │
-│   ├─ BCrypt encodes password               │
-│   ├─ Creates in-memory user                │
-│   └─ Applies security rules:               │
-│       ✓ H2 console: public access         │
-│       ✓ All others: authentication        │
-└─────────────────────────────────────────────┘
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚   application.properties                    â”‚
+â”‚   â”œâ”€ spring.security.user.name=admin       â”‚
+â”‚   â””â”€ spring.security.user.password=admin123â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+               â”‚ (read by)
+               â–¼
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚   SecurityConfig.java                       â”‚
+â”‚   â”œâ”€ @Value injects credentials            â”‚
+â”‚   â”œâ”€ BCrypt encodes password               â”‚
+â”‚   â”œâ”€ Creates in-memory user                â”‚
+â”‚   â””â”€ Applies security rules:               â”‚
+â”‚       âœ“ H2 console: public access         â”‚
+â”‚       âœ“ All others: authentication        â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
 ---
 
 ## Benefits of This Approach
 
-✅ **Separation of Concerns:** Credentials in properties, logic in config class
-✅ **Easy to Change:** Edit one property file, no code compilation needed
-✅ **Secure:** BCrypt password encoding
-✅ **Flexible:** Can change credentials per environment (dev, test, prod)
-✅ **Professional:** Industry-standard approach
+âœ… **Separation of Concerns:** Credentials in properties, logic in config class
+âœ… **Easy to Change:** Edit one property file, no code compilation needed
+âœ… **Secure:** BCrypt password encoding
+âœ… **Flexible:** Can change credentials per environment (dev, test, prod)
+âœ… **Professional:** Industry-standard approach
 
 ---
 
@@ -184,9 +183,9 @@ Then restart the application. `SecurityConfig.java` will automatically pick up t
    ```
 
 2. **Test Endpoints:**
-   - Try accessing `/allemployee` without credentials → 401 Unauthorized
-   - Try accessing with `admin:admin123` → Success!
-   - Try accessing `/h2-console` → No authentication needed
+   - Try accessing `/api/v1/employees` without credentials â†’ 401 Unauthorized
+   - Try accessing with `admin:admin123` â†’ Success!
+   - Try accessing `/h2-console` â†’ No authentication needed
 
 3. **Optional: Change Credentials**
    - Edit `application.properties`
@@ -197,7 +196,7 @@ Then restart the application. `SecurityConfig.java` will automatically pick up t
 
 ## Important Notes
 
-⚠️ **For Production:**
+âš ï¸ **For Production:**
 - Use strong passwords (12+ characters, mixed case, numbers, special chars)
 - Store passwords in environment variables or external secrets vault
 - Never hardcode sensitive data in source code
