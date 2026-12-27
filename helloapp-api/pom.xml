@@ -13,6 +13,11 @@
 	<name>helloapp-api</name>
 	<description>Employee REST API microservice (owns the datasource)</description>
 
+	<properties>
+		<!-- Author: viku.agent - springdoc 3.0.x is the Spring Boot 4.0.x line -->
+		<springdoc.version>3.0.3</springdoc.version>
+	</properties>
+
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -67,7 +72,14 @@
 		</dependency>
 <!-- Author: viku.agent - Lombok removes getter/setter boilerplate -->
 <dependency><groupId>org.projectlombok</groupId><artifactId>lombok</artifactId><optional>true</optional></dependency>
-	<!-- Author: viku.agent - observability: Actuator probes, Prometheus metrics, OpenTelemetry tracing (OTLP) --><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-opentelemetry</artifactId></dependency><dependency><groupId>io.micrometer</groupId><artifactId>micrometer-registry-prometheus</artifactId></dependency></dependencies>
+	<!-- Author: viku.agent - observability: Actuator probes, Prometheus metrics, OpenTelemetry tracing (OTLP) --><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-opentelemetry</artifactId></dependency><dependency><groupId>io.micrometer</groupId><artifactId>micrometer-registry-prometheus</artifactId></dependency>
+	<!-- Author: viku.agent - OpenAPI spec (/v3/api-docs) and Swagger UI (/swagger-ui.html) generated from the controllers; 3.0.x targets Spring Boot 4.0.x -->
+	<dependency>
+		<groupId>org.springdoc</groupId>
+		<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+		<version>${springdoc.version}</version>
+	</dependency>
+	</dependencies>
 
 	<build>
 		<finalName>helloapp-api</finalName>

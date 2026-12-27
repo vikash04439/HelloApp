@@ -50,6 +50,7 @@ docker run -d -p 8080:8080 --name helloapp-gui \
 
 - GUI (dashboard + employee UI): `http://localhost:8080`
 - API (direct, Basic auth `partner` / `partner123`): `http://localhost:8081/api/v1/employees`
+- Swagger UI (generated API docs, same Basic auth): `http://localhost:8081/swagger-ui.html` (OpenAPI JSON: `/v3/api-docs`)
 - H2 Console (API): `http://localhost:8081/h2-console`
 
 ### Step 4: Stop & Remove the Containers
